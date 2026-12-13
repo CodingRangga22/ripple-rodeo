@@ -6,7 +6,7 @@ import { clockText, timeOfDay, weatherNow, WEATHERS } from '../water/weather-tim
 import { hookWindowMs } from '../fish/bite-rhythm-per-species.js';
 import { equipped } from '../tackle/rods-lines-lures.js';
 import { forecastOdds } from '../water/weather-time-bite-forecast.js';
-import { planLine, spotName } from '../play/plan-line-preview.js';
+import { planLine, spotName, actionPreview } from '../play/plan-line-preview.js';
 import { biteClock } from '../play/hook-on-the-beat.js';
 import { panel, text, bar, money, INK } from './draw-kit-panels-text-buttons.js';
 import { BUOY_COLORS } from '../water/scene-sky-water-shore.js';
@@ -95,7 +95,8 @@ export function drawTopHud(G, ctx) {
   dayPanel(G, ctx);
   rhythmStrip(G, ctx);
   moneyPanel(G, ctx);
-  // PLAN ribbon
-  panel(ctx, 12, 114, 1256, 32, { fill: 'rgba(22,50,74,0.82)', stroke: null, r: 10 });
-  text(ctx, planLine(G), 640, 136, { size: 17, color: '#ffffff', align: 'center', max: 1230 });
+  // PLAN ribbon; during a fight the same slot carries the tension hint instead (the orders chip already shows the plan)
+  const fight = G.phase === 'fight';
+  panel(ctx, 12, 114, 1256, 32, { fill: fight ? 'rgba(22,50,74,0.9)' : 'rgba(22,50,74,0.82)', stroke: null, r: 10 });
+  text(ctx, fight ? actionPreview(G) : planLine(G), 640, 136, { size: fight ? 18 : 17, heavy: fight, color: fight ? '#ffe08a' : '#ffffff', align: 'center', max: 1230 });
 }

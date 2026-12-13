@@ -1,4 +1,5 @@
-// LINE TENSION FIGHT: hold to reel (tension climbs), release to ease (tension falls).
+// LINE TENSION FIGHT: reel to raise tension, ease to drop it; hold the needle in the green REEL ZONE until the fish tires.
+// Hold to reel (tension climbs), release to ease (tension falls).
 // Keep the needle in the green: the fish tires fastest there. 100 = SNAP. Under 8 for 1.8 s = SLACK, it throws the hook.
 import { equipped } from '../tackle/rods-lines-lures.js';
 import { initFightStyle, stepFightStyle, fishPower } from '../fish/fight-styles-and-stamina.js';
@@ -6,6 +7,7 @@ import { endCast } from './cast-aim-power.js';
 import { landFish } from './catch-pop-and-record.js';
 import { say, clamp } from '../core/game-state-and-rng.js';
 
+/** The green REEL ZONE of the tension gauge: the fish tires fastest while tension stays inside it. */
 export const GREEN = [35, 78];
 export const SNAP_AT = 100;
 

@@ -25,7 +25,7 @@ const POSES = {
       && g.fish.dist > 0.3 && g.fish.lateral < 0.05 && g.fish.lateral > -0.26),
   // a coast morning with all three spots in reach, after the steward has made its choice of spot and lure
   plan: (G, st) => {
-    const ok = runUntil(G, st, (g) => g.screen === 'plan' && g.day >= 6);
+    const ok = runUntil(G, st, (g) => g.screen === 'plan' && g.day >= 5 && g.money >= 180);
     const b = planBest(G, st); actions.chooseSpot(G, b.spot); actions.chooseLure(G, b.lure);
     return ok;
   },

@@ -1,3 +1,4 @@
+// MORNING PLAN screen: pick today's spot + lure from live bite odds, read the weather, event and 3 dock orders, then GO.
 // Morning PLAN screen: the season road (9 days, 3 waters, trophy at the end), the 3 spots of today's water with
 // what bites there now, the lure box and the weather forecast. Spots, times and gear all change the odds shown.
 import { WATERS, RARITY_COLOR } from '../fish/species-33-plus-3-legendaries.js';
@@ -12,6 +13,7 @@ import { panel, text, button, chip, money, INK } from './draw-kit-panels-text-bu
 import { drawOrdersBoard } from './orders-board-and-live-chip.js';
 import { actions } from '../core/update-loop-and-actions.js';
 
+/** Season road colours, one per water (river, lake, coast). */
 const WATER_COLORS = ['#3fb6a0', '#2f86d8', '#14b0c8'];
 
 export function drawSeasonRoad(G, ctx, y) {
@@ -88,7 +90,7 @@ export function drawPlanScreen(G, ctx) {
   LURES.forEach((l, i) => {
     const owned = G.owned.lures.includes(l.id), x = 36 + i * 152, y = 456;
     button(G, ctx, l.name, x, y, 144, 52, owned ? () => actions.chooseLure(G, l.id) : null,
-      { color: owned ? '#2f86d8' : '#b9c4cc', size: 16, sub: owned ? l.tags.join(' + ') : `shop ${money(l.price)}`, selected: G.gear.lure === l.id, disabled: !owned });
+      { color: G.gear.lure === l.id ? '#1f9a4a' : owned ? '#2f86d8' : '#b9c4cc', size: 16, sub: owned ? l.tags.join(' + ') : `shop ${money(l.price)}`, selected: G.gear.lure === l.id, disabled: !owned });
   });
   // the three dock orders: what the customers want today
   drawOrdersBoard(G, ctx, 20, 526, 760, 196);

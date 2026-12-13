@@ -4,7 +4,7 @@ import { SPECIES_BY_ID, SPECIES, RARITY_COLOR } from '../fish/species-33-plus-3-
 import { drawScene } from '../water/scene-sky-water-shore.js';
 import { drawFish } from '../fish/draw-fish-by-species.js';
 import { drawAngler } from './angler-rod-line-and-hooked-fish.js';
-import { drawTrophy, drawSeasonRoad } from './season-map-and-spot-plan-screen.js';
+import { drawTrophy, drawSeasonRoad } from './morning-plan-spots-lures-orders-screen.js';
 import { CONTENT_COUNTS } from './hud-dock-bag-tension-log.js';
 import { panel, text, button, money, kgText, roundRect, INK } from './draw-kit-panels-text-buttons.js';
 import { actions } from '../core/update-loop-and-actions.js';

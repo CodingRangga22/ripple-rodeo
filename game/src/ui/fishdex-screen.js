@@ -34,17 +34,17 @@ function speciesCard(G, ctx, sp, x, y, cw, ch) {
   });
 }
 
-/** The FEATS strip: 24 badges in two rows, gold once earned. */
-export function drawFeatsStrip(G, ctx, x, y, w) {
+/** The FEATS strip: 24 badges in two rows on a dark board, bright gold once earned. */
+export function drawFeatsStrip(G, ctx, x, y, w, h = 174) {
   const n = featCount(G);
-  panel(ctx, x, y, w, 130, { fill: 'rgba(255,250,236,0.97)' });
-  text(ctx, `FEATS · ${n}/${FEATS.length} EARNED`, x + 16, y + 26, { size: 20, heavy: true, color: '#d0561a' });
-  text(ctx, 'badges for how you fish: perfect hooks, orders, storms, legends, full Fishdex waters', x + w - 16, y + 25, { size: 14, align: 'right', color: '#5a6a7a', max: w - 300 });
-  const per = 12, bw = (w - 24 - (per - 1) * 4) / per;
+  panel(ctx, x, y, w, h, { fill: '#16324a', stroke: '#ffcf2a', lw: 3 });
+  text(ctx, `★ FEATS ${n}/${FEATS.length} EARNED`, x + 16, y + 36, { size: 32, heavy: true, color: '#ffcf2a' });
+  text(ctx, 'every fish bites to its own rhythm · badges for hooks, orders, storms, legends', x + w - 16, y + 33, { size: 15, align: 'right', color: '#cfe2f0', max: w - 420 });
+  const per = 12, bw = (w - 24 - (per - 1) * 4) / per, bh = (h - 66) / 2;
   FEATS.forEach((f, i) => {
-    const bx = x + 12 + (i % per) * (bw + 4), by = y + 40 + Math.floor(i / per) * 42, got = G.feats[f.id] !== undefined;
-    panel(ctx, bx, by, bw, 38, { fill: got ? '#ffcf2a' : '#dde4e9', stroke: got ? INK : '#9aa8b4', lw: got ? 2.5 : 1.5, r: 10, shadow: false });
-    text(ctx, f.label, bx + bw / 2, by + 25, { size: 12, heavy: true, align: 'center', color: got ? INK : '#7a8a96', max: bw - 10 });
+    const bx = x + 12 + (i % per) * (bw + 4), by = y + 52 + Math.floor(i / per) * (bh + 4), got = G.feats[f.id] !== undefined;
+    panel(ctx, bx, by, bw, bh, { fill: got ? '#ffcf2a' : '#2c4c66', stroke: got ? '#ffffff' : '#4f6f88', lw: got ? 2.5 : 1.5, r: 10, shadow: false });
+    text(ctx, f.label, bx + bw / 2, by + bh / 2 + 5, { size: 13, heavy: true, align: 'center', color: got ? INK : '#8fa8bc', max: bw - 8 });
   });
 }
 
@@ -54,14 +54,15 @@ export function drawFishdexScreen(G, ctx) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 800);
   const caught = SPECIES.filter((s) => G.dex[s.id]).length;
   const legends = LEGENDS.filter((s) => G.dex[s.id]).length;
-  panel(ctx, 20, 12, 1240, 80, { fill: '#ffffff' });
-  text(ctx, `FISHDEX · ${caught}/${SPECIES.length} CAUGHT`, 38, 68, { size: 46, heavy: true, max: 700 });
-  text(ctx, `LEGENDS ${legends}/${LEGENDS.length} · DAY ${Math.min(G.day + 1, SEASON_DAYS.length)}/${SEASON_DAYS.length}`, 1242, 46, { size: 26, heavy: true, align: 'right', color: '#d0561a' });
-  text(ctx, `${SPECIES.length - LEGENDS.length} species + ${LEGENDS.length} Legends · every fish bites to its own rhythm`, 1242, 78, { size: 15, align: 'right', color: '#5a6a7a', max: 520 });
-  const cols = 9, cw = 132, ch = 124, gap = 6;
+  panel(ctx, 20, 10, 1240, 88, { fill: '#ffffff' });
+  text(ctx, `FISHDEX ${caught}/${SPECIES.length}`, 38, 74, { size: 56, heavy: true, max: 600 });
+  // season progress in a dark pill so it still reads when the shot is a thumbnail
+  panel(ctx, 652, 18, 600, 72, { fill: '#16324a', stroke: null, r: 14, shadow: false });
+  text(ctx, `★ LEGENDS ${legends}/${LEGENDS.length} · DAY ${Math.min(G.day + 1, SEASON_DAYS.length)}/${SEASON_DAYS.length}`, 952, 68, { size: 40, heavy: true, align: 'center', color: '#ffcf2a', max: 576 });
+  const cols = 9, cw = 132, ch = 124, gap = 4;
   const WATER_ORDER = ['river', 'lake', 'coast'], rank = (s) => (s.rarity === 'legend' ? 3 : WATER_ORDER.indexOf(s.water));
   const grid = SPECIES.slice().sort((a, b) => rank(a) - rank(b) || WATER_ORDER.indexOf(a.water) - WATER_ORDER.indexOf(b.water));
-  grid.forEach((sp, i) => speciesCard(G, ctx, sp, 20 + (i % cols) * (cw + gap) + 3, 100 + Math.floor(i / cols) * (ch + gap), cw, ch));
-  drawFeatsStrip(G, ctx, 20, 622, 1040);
-  button(G, ctx, 'BACK [F]', 1072, 684, 188, 68, () => actions.closeDex(G), { color: '#ff7a2f', size: 22 });
+  grid.forEach((sp, i) => speciesCard(G, ctx, sp, 20 + (i % cols) * (cw + gap) + 10, 104 + Math.floor(i / cols) * (ch + gap), cw, ch));
+  drawFeatsStrip(G, ctx, 20, 618, 1040, 174);
+  button(G, ctx, 'BACK [F]', 1072, 700, 188, 76, () => actions.closeDex(G), { color: '#ff7a2f', size: 22 });
 }

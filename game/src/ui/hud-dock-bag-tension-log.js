@@ -32,13 +32,18 @@ function countsStrip(ctx) {
   text(ctx, CONTENT_COUNTS, 640, 793, { size: 21, heavy: true, align: 'center', color: '#ffffff', max: 1256 });
 }
 
+const bestOfBag = (G) => G.bag.reduce((b, e) => (!b || e.kg > b.kg ? e : b), null);
+
 function bagPanel(G, ctx) {
   panel(ctx, 10, PANEL_Y, 336, PANEL_H);
   text(ctx, `CAUGHT ${G.bag.length} · ${todayKg(G).toFixed(1)} KG`, 24, 701, { size: 30, heavy: true, max: 310 });
-  G.bag.slice(-5).forEach((e, i) => {
+  // the day's best fish always leads the strip (gold weight), then the latest catches
+  const best = bestOfBag(G);
+  const strip = best ? [best, ...G.bag.filter((e) => e !== best).slice(-4)] : [];
+  strip.forEach((e, i) => {
     const x = 52 + i * 62;
     drawFish(ctx, SPECIES_BY_ID[e.id], x, 729, 48);
-    text(ctx, e.kg.toFixed(1), x, 758, { size: 14, align: 'center' });
+    text(ctx, e.kg.toFixed(1), x, 758, { size: 14, align: 'center', heavy: i === 0, color: i === 0 ? '#c27a00' : INK });
   });
   if (!G.bag.length) text(ctx, 'empty · land your first fish!', 24, 740, { size: 17, color: '#5a6a7a' });
 }
@@ -48,10 +53,12 @@ function logPanel(G, ctx) {
   const earned = todayEarnings(G); // sales plus filled order bonuses
   text(ctx, 'DAY LOG', 948, 701, { size: 16, color: '#5a6a7a', heavy: true });
   text(ctx, `TODAY +${money(earned)}`, 1258, 702, { size: 30, heavy: true, align: 'right', color: '#1f9a4a', max: 220 });
-  const rows = G.bag.slice(-2).reverse();
+  // row 1: the day's best fish (matches TODAY'S BEST), row 2: the latest catch
+  const best = bestOfBag(G), last = G.bag[G.bag.length - 1];
+  const rows = best ? (last && last !== best ? [best, last] : [best]) : [];
   rows.forEach((e, i) => {
     const y = 731 + i * 23;
-    text(ctx, `${e.name} ${e.kg.toFixed(1)} kg`, 948, y, { size: 16, max: 220 });
+    text(ctx, `${i === 0 ? '★ ' : ''}${e.name} ${e.kg.toFixed(1)} kg`, 948, y, { size: 16, max: 220, heavy: i === 0 });
     text(ctx, `+${money(e.value)}`, 1258, y, { size: 17, heavy: true, align: 'right', color: '#1f9a4a' });
   });
   if (!rows.length) text(ctx, 'sold at the dock at 18:00', 948, 742, { size: 16, color: '#5a6a7a' });
@@ -113,7 +120,6 @@ export function drawBottomHud(G, ctx) {
   centerPanel(G, ctx);
   logPanel(G, ctx);
   countsStrip(ctx);
-  if (G.phase === 'fight') text(ctx, actionPreview(G), 640, 174, { size: 18, align: 'center', color: '#ffffff', heavy: true, stroke: INK, lw: 5, max: 1000 });
 }
 
 export function drawMessage(G, ctx) {

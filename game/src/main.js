@@ -3,7 +3,7 @@ import { createGame } from './core/game-state-and-rng.js';
 import { update, actions } from './core/update-loop-and-actions.js';
 import { createAudio } from './audio/synth-sfx-and-music.js';
 import { drawFishingScreen } from './ui/fishing-screen-compose.js';
-import { drawPlanScreen } from './ui/season-map-and-spot-plan-screen.js';
+import { drawPlanScreen } from './ui/morning-plan-spots-lures-orders-screen.js';
 import { drawDockScreen } from './ui/dock-day-log-and-shop-screen.js';
 import { drawFishdexScreen } from './ui/fishdex-screen.js';
 import { drawTitleScreen, drawWonScreen, drawLostScreen } from './ui/title-trophy-and-season-over-screens.js';

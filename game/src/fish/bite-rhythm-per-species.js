@@ -1,4 +1,5 @@
-// BITE RHYTHM: each species plays its own pattern on the bobber before the real bite.
+// BITE RHYTHM per species: turns each fish's own nibble / rest / bite pattern into timed bobber beats you hook on.
+// Each species plays its own pattern on the bobber before the real bite.
 // The nibble part repeats 1-3 times (so counting is not enough), then comes the big 'B' dip: hook on it.
 
 /** Turn a species rhythm into timed events: [{ at: ms, kind: 'n' | 'B' }] and the hook time. */

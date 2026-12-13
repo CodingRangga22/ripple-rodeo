@@ -1,4 +1,5 @@
-// DOCK ORDERS: every morning three customers at the dock post one order each for today's water. Fill it before
+// DOCK ORDERS: 3 customers (chef, fishmonger, collector) post a bonus order every morning; fill it by 18:00 to get paid.
+// Every morning three customers at the dock post one order each for today's water. Fill it before
 // 18:00 and its bonus is paid with the day's sales (it counts toward the day's target). Each order asks for a
 // different decision: the CHEF wants one species over a weight (pick its spot, lure and hours), the FISHMONGER
 // wants several fish from one spot (commit to it), the COLLECTOR wants fish from a weather or a time of day (fish
