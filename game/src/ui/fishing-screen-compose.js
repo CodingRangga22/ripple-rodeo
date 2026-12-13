@@ -1,0 +1,29 @@
+// The fishing screen, layered: world (sky, water, shore) → ripples → the hooked fish → angler, rod and line
+// → HUD in the sky band and on the dock band → catch pop and messages on top.
+import { SEASON_DAYS, targetMet } from '../season/tournament-9-days-3-waters.js';
+import { weatherNow } from '../water/weather-time-bite-forecast.js';
+import { drawScene } from '../water/scene-sky-water-shore.js';
+import { drawRipples, drawSplashes } from '../water/ripple-rhythm-on-water.js';
+import { castTarget } from '../play/cast-aim-power.js';
+import { drawAngler, drawRodAndLine, drawHookedFish } from './angler-rod-line-and-hooked-fish.js';
+import { drawTopHud } from './hud-top-day-rhythm-money.js';
+import { drawBottomHud, drawMessage, drawCatchPop } from './hud-dock-bag-tension-log.js';
+import { button, text, INK } from './draw-kit-panels-text-buttons.js';
+import { actions } from '../core/update-loop-and-actions.js';
+
+export function drawFishingScreen(G, ctx) {
+  drawScene(G, ctx, SEASON_DAYS[G.day].water, { weather: weatherNow(G), clock: G.clock, spot: G.spot });
+  drawRipples(G, ctx);
+  drawSplashes(G, ctx);
+  drawHookedFish(G, ctx);
+  drawAngler(G, ctx);
+  drawRodAndLine(G, ctx, G.phase === 'wait' || G.phase === 'flight' ? castTarget(G) : null);
+  drawTopHud(G, ctx);
+  drawBottomHud(G, ctx);
+  if (G.phase === 'ready' && targetMet(G)) {
+    button(G, ctx, 'GOAL MET · END DAY [E]', 1000, 154, 268, 44, () => actions.endDayEarly(G), { color: '#1f9a4a', size: 17 });
+  }
+  if (G.phase === 'dayend') text(ctx, '18:00 · THE HORN SOUNDS · BACK TO THE DOCK', 640, 240, { size: 36, heavy: true, align: 'center', color: '#ffd23a', stroke: INK, lw: 7 });
+  drawCatchPop(G, ctx);
+  drawMessage(G, ctx);
+}

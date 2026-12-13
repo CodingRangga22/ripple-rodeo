@@ -1,0 +1,124 @@
+// The angler on the pier, the rod (bending with line tension), the line (sag when slack, glowing red near SNAP)
+// and the hooked fish at the end of it: under the surface, or leaping clear with a splash.
+import { drawFish } from '../fish/draw-fish-by-species.js';
+import { waterPoint } from '../water/scene-sky-water-shore.js';
+import { drawBobber } from '../water/ripple-rhythm-on-water.js';
+
+const HANDS = { x: 214, y: 500 };
+const ROD_LEN = 215;
+
+export function hookedFishPos(f) {
+  const p = waterPoint(f.dist, f.lateral);
+  return { x: p.x, y: p.y - f.leapH * 140, len: Math.min(250, 54 + Math.sqrt(f.kg) * 32) * (1 - f.dist * 0.3) };
+}
+
+function rodAngle(G) {
+  switch (G.phase) {
+    case 'charge': return -1.05 - G.power * 0.95;
+    case 'flight': return -2.0 + Math.min(1, G.phaseT * 3.5) * 1.4;
+    case 'wait': return -0.62;
+    case 'fight': return -0.95;
+    case 'landed': return -1.35;
+    default: return -1.05;
+  }
+}
+
+/** Where the line ends: bobber in flight / on the water, or the fish's mouth. */
+function lineEnd(G, target) {
+  if (G.phase === 'flight') {
+    const k = Math.min(1, G.phaseT / 0.8), tip = target.tip;
+    return { x: tip.x + (target.x - tip.x) * k, y: tip.y + (target.y - tip.y) * k - Math.sin(k * Math.PI) * 160 };
+  }
+  return target;
+}
+
+export function drawAngler(G, ctx, { pose = 'fish' } = {}) {
+  const x = 172, feet = 588, t = G.time;
+  const tension = G.phase === 'fight' ? G.tension : 0;
+  const lean = pose === 'cheer' ? 0 : tension / 100 * 0.12;
+  ctx.save();
+  ctx.translate(x, feet); ctx.rotate(-lean); ctx.translate(-x, -feet);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = '#14283a'; ctx.lineWidth = 3;
+  // legs and boots
+  ctx.fillStyle = '#2f5fa8';
+  ctx.beginPath(); ctx.moveTo(156, 540); ctx.lineTo(150, feet - 6); ctx.lineTo(166, feet - 6); ctx.lineTo(172, 548); ctx.lineTo(178, feet - 6); ctx.lineTo(194, feet - 6); ctx.lineTo(190, 540); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#3a2a1a'; ctx.fillRect(146, feet - 10, 22, 10); ctx.fillRect(176, feet - 10, 22, 10);
+  // body: shirt + vest
+  ctx.fillStyle = '#ff5a3c'; ctx.beginPath(); ctx.moveTo(150, 545); ctx.lineTo(154, 478); ctx.quadraticCurveTo(172, 466, 192, 478); ctx.lineTo(194, 545); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.moveTo(156, 540); ctx.lineTo(158, 486); ctx.lineTo(168, 482); ctx.lineTo(166, 540); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(180, 540); ctx.lineTo(180, 482); ctx.lineTo(190, 486); ctx.lineTo(190, 540); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // head and big sun hat
+  ctx.fillStyle = '#f2c094'; ctx.beginPath(); ctx.arc(174, 452, 17, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#14283a'; ctx.beginPath(); ctx.arc(181, 450, 2.6, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(180, 459, 5, 0.2, 2.2); ctx.stroke();
+  ctx.fillStyle = '#ffd75a'; ctx.beginPath(); ctx.ellipse(174, 440, 36, 8, -0.08, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(158, 440); ctx.quadraticCurveTo(160, 414, 175, 413); ctx.quadraticCurveTo(190, 414, 191, 438); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e2443a'; ctx.fillRect(159, 430, 32, 6); ctx.strokeRect(159, 430, 32, 6);
+  // arms
+  ctx.strokeStyle = '#ff5a3c'; ctx.lineWidth = 11;
+  const hx = pose === 'cheer' ? 205 : HANDS.x, hy = pose === 'cheer' ? 420 + Math.sin(t * 6) * 4 : HANDS.y;
+  ctx.beginPath(); ctx.moveTo(186, 488); ctx.lineTo(hx, hy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(160, 488); ctx.lineTo(pose === 'cheer' ? 140 : hx - 10, pose === 'cheer' ? 420 + Math.cos(t * 6) * 4 : hy + 8); ctx.stroke();
+  ctx.restore();
+}
+
+/** Rod, line and whatever is on the end of it. */
+export function drawRodAndLine(G, ctx, target) {
+  const ang = rodAngle(G);
+  const bx = HANDS.x, by = HANDS.y;
+  let tx = bx + Math.cos(ang) * ROD_LEN, ty = by + Math.sin(ang) * ROD_LEN;
+  let end = null, tension = 0;
+  if (G.phase === 'fight' && G.fish) {
+    const fp = hookedFishPos(G.fish);
+    const flip = G.fish.style.dir < 0;
+    end = { x: fp.x + (flip ? -1 : 1) * fp.len * 0.48, y: fp.y };
+    tension = G.tension;
+    // bend the tip toward the fish
+    const dx = end.x - tx, dy = end.y - ty, d = Math.hypot(dx, dy) || 1, bend = (tension / 100) * 85;
+    tx += (dx / d) * bend; ty += (dy / d) * bend;
+  } else if (target) {
+    end = lineEnd(G, { ...target, tip: { x: tx, y: ty } });
+  }
+  // rod: thick butt to thin tip, curved by tension
+  const cx = bx + Math.cos(ang) * ROD_LEN * 0.6, cy = by + Math.sin(ang) * ROD_LEN * 0.6;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#14283a'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(cx, cy, tx, ty); ctx.stroke();
+  ctx.strokeStyle = '#ffb02e'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(cx, cy, tx, ty); ctx.stroke();
+  ctx.fillStyle = '#c0c8d0'; ctx.strokeStyle = '#14283a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * 22, by + Math.sin(ang) * 22, 8, 0, 7); ctx.fill(); ctx.stroke();
+  if (!end) return;
+  // line: sags when slack, straight and hot when tight
+  const sag = G.phase === 'fight' ? Math.max(0, 1 - tension / 45) * 60 : G.phase === 'flight' ? 10 : 28;
+  const mx = (tx + end.x) / 2, my = (ty + end.y) / 2 + sag;
+  const color = tension > 90 ? '#ff3b30' : tension > 78 ? '#ffa020' : '#ffffff';
+  ctx.save();
+  if (tension > 78) { ctx.shadowColor = color; ctx.shadowBlur = 16; }
+  ctx.strokeStyle = 'rgba(20,40,58,0.5)'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my, end.x, end.y); ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineWidth = tension > 78 ? 3.2 : 2.4; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my, end.x, end.y); ctx.stroke();
+  ctx.restore();
+  if (G.phase === 'wait' || G.phase === 'flight') drawBobber(ctx, end.x, end.y, G.phase === 'wait' ? G.bobDip : 0, G.time);
+}
+
+export function drawHookedFish(G, ctx) {
+  const f = G.fish;
+  if (!f) return;
+  const p = hookedFishPos(f);
+  const flip = f.style.dir < 0;
+  const air = f.leapH > 0.05;
+  const surfaceY = waterPoint(f.dist, f.lateral).y;
+  if (air) {
+    const tilt = (f.style.phaseT / (f.style.dur || 1) - 0.5) * 1.1 * (flip ? 1 : -1);
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * p.len * 0.45, surfaceY + Math.sin(a) * 6 - Math.abs(Math.sin(G.time * 9 + i)) * 14 * f.leapH, 4 + (i % 3), 0, 7); ctx.fill(); }
+    drawFish(ctx, f.sp, p.x, p.y, p.len, { flip, angle: tilt, wiggle: G.time * 18 });
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(p.x - (flip ? -1 : 1) * p.len * (0.55 + i * 0.07), p.y + Math.sin(i * 2) * 10 + i * 4, 3 + (i % 2) * 2, 0, 7); ctx.fill(); }
+  } else {
+    drawFish(ctx, f.sp, p.x, p.y + 6, p.len, { flip, alpha: 0.82, wiggle: G.time * (f.style.run ? 20 : 8) });
+    // surface over the fish's back, thrash spray
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(p.x, surfaceY - 6, p.len * 0.6, 9, 0, 0, 7); ctx.stroke();
+    const thr = f.style.run || f.style.kind === 'thrash' ? 1 : 0.4;
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc(p.x + Math.sin(G.time * 11 + i * 1.7) * p.len * 0.4, surfaceY - 8 - Math.abs(Math.sin(G.time * 13 + i)) * 18 * thr, 3.5, 0, 7); ctx.fill(); }
+  }
+}

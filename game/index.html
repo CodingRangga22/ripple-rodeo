@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RIPPLE RODEO — a sunny fishing season</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #1c6fa8; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; image-rendering: auto; box-shadow: 0 0 40px rgba(0,0,0,0.3); }
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="800" aria-label="Ripple Rodeo fishing game"></canvas>
+<script type="module">
+// RIPPLE RODEO: cast, read each fish's BITE RHYTHM in the ripples, hook on the beat, fight the LINE TENSION,
+// sell the bag at the dock, upgrade, and land the Legendary on day 9. Feature modules first, then the boot.
+import './src/fish/bite-rhythm-per-species.js';
+import './src/play/hook-on-the-beat.js';
+import './src/play/line-tension-fight.js';
+import './src/fish/fight-styles-and-stamina.js';
+import './src/play/cast-aim-power.js';
+import './src/play/catch-pop-and-record.js';
+import './src/water/weather-time-bite-forecast.js';
+import './src/season/tournament-9-days-3-waters.js';
+import './src/season/dock-shop-upgrades.js';
+import './src/main.js';
+</script>
+</body>
+</html>
