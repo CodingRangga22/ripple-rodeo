@@ -11,9 +11,12 @@ const HANDS_LOCAL = { x: 214, y: 500 };
 const HANDS = { x: FEET.x + (HANDS_LOCAL.x - FEET.x) * ANGLER_SCALE, y: FEET.y + (HANDS_LOCAL.y - FEET.y) * ANGLER_SCALE };
 const ROD_LEN = 248;
 
+// drawn size only (the fight never reads it): hooked fish are drawn large so the catch reads at thumbnail size
+const HOOKED_DRAW_SCALE = 1.5;
+
 export function hookedFishPos(f) {
   const p = waterPoint(f.dist, f.lateral);
-  return { x: p.x, y: p.y - f.leapH * 140, len: Math.min(250, 54 + Math.sqrt(f.kg) * 32) * (1 - f.dist * 0.3) };
+  return { x: p.x, y: p.y - f.leapH * 140, len: Math.min(375, (54 + Math.sqrt(f.kg) * 32) * HOOKED_DRAW_SCALE) * (1 - f.dist * 0.3) };
 }
 
 function rodAngle(G) {
@@ -100,6 +103,7 @@ export function drawRodAndLine(G, ctx, target) {
   ctx.strokeStyle = color; ctx.lineWidth = tension > 78 ? 3.2 : 2.4; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my, end.x, end.y); ctx.stroke();
   ctx.restore();
   if (G.phase === 'wait' || G.phase === 'flight') drawBobber(ctx, end.x, end.y, G.phase === 'wait' ? G.bobDip : 0, G.time);
+  return { tip: { x: tx, y: ty }, end }; // where the line runs, so overlays can keep clear of it
 }
 
 export function drawHookedFish(G, ctx) {

@@ -59,16 +59,17 @@ export function drawWonScreen(G, ctx) {
   // the biggest of each Legendary species, one card each
   const best = {};
   for (const e of G.stats.legends) if (!best[e.id] || e.kg > best[e.id].kg) best[e.id] = e;
-  // one tile per Legend, side by side; each fish is clipped to its own tile so tall sails never overlap
-  SPECIES.filter((s) => s.rarity === 'legend').forEach((sp, i) => {
-    const e = best[sp.id], tx = 636 + i * 208, ty = 184, tw = 196, th = 262;
-    panel(ctx, tx, ty, tw, th, { fill: e ? '#fff8e8' : '#dfe8ee', stroke: e ? '#ff9a1a' : '#8a9aa8', lw: 4, shadow: false });
+  // one tile per Legend landed, side by side and centred in the panel; each fish is clipped to its own tile
+  const landed = SPECIES.filter((s) => s.rarity === 'legend' && best[s.id]);
+  const x0 = 620 + (640 - (landed.length * 208 - 12)) / 2;
+  landed.forEach((sp, i) => {
+    const e = best[sp.id], tx = x0 + i * 208, ty = 184, tw = 196, th = 262;
+    panel(ctx, tx, ty, tw, th, { fill: '#fff8e8', stroke: '#ff9a1a', lw: 4, shadow: false });
     ctx.save(); roundRect(ctx, tx + 4, ty + 4, tw - 8, 150, 10); ctx.clip();
     const tall = sp.look.dorsal === 'sail';
-    drawFish(ctx, sp, tx + tw / 2 + (tall ? -4 : 6), ty + (tall ? 98 : 80), Math.min(tall ? 150 : 172, 74 / sp.look.h), { silhouette: !e });
+    drawFish(ctx, sp, tx + tw / 2 + (tall ? -4 : 6), ty + (tall ? 98 : 80), Math.min(tall ? 150 : 172, 74 / sp.look.h));
     ctx.restore();
-    text(ctx, e ? sp.name : '???', tx + tw / 2, ty + 180, { size: 18, heavy: true, align: 'center', max: tw - 14 });
-    if (!e) { text(ctx, 'NOT LANDED', tx + tw / 2, ty + 222, { size: 20, heavy: true, align: 'center', color: '#5a6a7a' }); return; }
+    text(ctx, sp.name, tx + tw / 2, ty + 180, { size: 18, heavy: true, align: 'center', max: tw - 14 });
     text(ctx, kgText(e.kg), tx + tw / 2, ty + 216, { size: 30, heavy: true, align: 'center' });
     text(ctx, `+${money(e.value)}`, tx + tw / 2, ty + 248, { size: 22, heavy: true, align: 'center', color: '#1f9a4a' });
   });

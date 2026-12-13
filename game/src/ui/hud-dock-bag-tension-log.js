@@ -74,10 +74,11 @@ function tensionGauge(G, ctx) {
   ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.moveTo(nx, y - 3); ctx.lineTo(nx - 10, y - 14); ctx.lineTo(nx + 10, y - 14); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillRect(nx - 3, y - 2, 6, h + 4); ctx.strokeRect(nx - 3, y - 2, 6, h + 4);
-  text(ctx, `TENSION ${Math.round(G.tension)}`, x, 760, { size: 18, heavy: true });
-  text(ctx, 'STAMINA', x + 176, 759, { size: 14, heavy: true, color: '#5a6a7a' });
-  bar(ctx, x + 254, 746, 150, 15, f.stam, '#ff7a2f');
-  text(ctx, `LINE ${Math.round(f.dist * 60)} m`, x + w, 760, { size: 18, heavy: true, align: 'right' });
+  // readouts: big, heavy, full-contrast ink so they survive a thumbnail
+  text(ctx, `TENSION ${Math.round(G.tension)}`, x, 761, { size: 20, heavy: true, max: 148 });
+  text(ctx, `STAMINA ${Math.round(f.stam * 100)}%`, x + 158, 761, { size: 20, heavy: true, max: 150 });
+  bar(ctx, x + 314, 745, 104, 17, f.stam, '#ff7a2f');
+  text(ctx, `LINE ${Math.round(f.dist * 60)} m`, x + w, 761, { size: 20, heavy: true, align: 'right', max: 120 });
 }
 
 function powerMeter(G, ctx) {
