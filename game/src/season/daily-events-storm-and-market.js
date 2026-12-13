@@ -2,7 +2,7 @@
 // (never on day 1 or on the Legend Final), shown on the plan screen and the PLAN ribbon, and summed up in the log.
 //   MARKET RUSH: the fish market pays double for one local species today.
 //   STORM RUN:   the afternoon turns to drizzle and fish feed hard ahead of the storm: +35% bites from 12:00.
-import { SPECIES, SPECIES_BY_ID, WATERS } from '../fish/species-18-plus-3-legendaries.js';
+import { SPECIES, SPECIES_BY_ID, WATERS } from '../fish/species-33-plus-3-legendaries.js';
 
 export const STORM_FROM = 12 * 60, STORM_BITE = 1.35, RUSH_MULT = 2;
 

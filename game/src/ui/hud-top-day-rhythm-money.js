@@ -1,6 +1,6 @@
 // Top HUD, all in the sky band (the water stays clear): day + water + spot + clock + weather (left),
 // the BITE RHYTHM strip (centre), today's money against the target (right), and the live PLAN ribbon.
-import { WATERS } from '../fish/species-18-plus-3-legendaries.js';
+import { WATERS } from '../fish/species-33-plus-3-legendaries.js';
 import { SEASON_DAYS, todayEarnings, targetMet, goalText } from '../season/tournament-9-days-3-waters.js';
 import { clockText, timeOfDay, weatherNow, WEATHERS } from '../water/weather-time-bite-forecast.js';
 import { hookWindowMs } from '../fish/bite-rhythm-per-species.js';

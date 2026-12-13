@@ -6,6 +6,7 @@ import { equipped, LURES } from '../tackle/rods-lines-lures.js';
 import { forecastOdds, SPOT_REACH } from '../water/weather-time-bite-forecast.js';
 import { fishValue } from '../play/catch-pop-and-record.js';
 import { eventPriceMult } from '../season/daily-events-storm-and-market.js';
+import { orderValueAt } from '../season/dock-orders-three-customers.js';
 import { biteClock } from '../play/hook-on-the-beat.js';
 import { SHOP_SHELVES, nextUpgrade, buyOrEquip } from '../season/dock-shop-upgrades.js';
 
@@ -29,7 +30,9 @@ export function planBest(G, st = null) {
     if (rod.cast < SPOT_REACH[spot] + 0.04) continue;
     for (const lure of LURES.filter((l) => G.owned.lures.includes(l.id))) {
       const keep = G.gear.lure; G.gear.lure = lure.id;
-      const ev = forecastOdds(G, spot).top.reduce((a, o) => a + (o.pct / 100) * fishValue(o.sp, (o.sp.kg[0] + o.sp.kg[1]) / 2.6) * eventPriceMult(G, o.sp) * wantBonus(G, st, o.sp), 0);
+      const top = forecastOdds(G, spot).top;
+      const ev = top.reduce((a, o) => a + (o.pct / 100) * fishValue(o.sp, (o.sp.kg[0] + o.sp.kg[1]) / 2.6) * eventPriceMult(G, o.sp) * wantBonus(G, st, o.sp), 0)
+        + orderValueAt(G, spot, top); // open dock orders this spot and lure could fill
       G.gear.lure = keep;
       if (ev > best.ev) best = { ev, spot, lure: lure.id };
     }

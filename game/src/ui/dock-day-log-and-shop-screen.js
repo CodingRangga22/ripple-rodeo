@@ -1,6 +1,6 @@
 // Evening DOCK screen: what the day was worth (catch log with weights and prices, total vs target)
 // and the DOCK SHOP to spend it on rods, lines and lures before the next day.
-import { SPECIES_BY_ID, WATERS } from '../fish/species-18-plus-3-legendaries.js';
+import { SPECIES_BY_ID, WATERS } from '../fish/species-33-plus-3-legendaries.js';
 import { SEASON_DAYS } from '../season/tournament-9-days-3-waters.js';
 import { SHOP_SHELVES, owns, buyOrEquip } from '../season/dock-shop-upgrades.js';
 import { drawScene } from '../water/scene-sky-water-shore.js';
@@ -20,22 +20,36 @@ export function drawDockScreen(G, ctx) {
   panel(ctx, 20, 124, 560, 600);
   text(ctx, "TODAY'S CATCH LOG", 40, 160, { size: 26, heavy: true });
   text(ctx, `${log.count} fish · ${log.kg.toFixed(1)} kg`, 560, 160, { size: 20, align: 'right', color: '#5a6a7a' });
-  const rows = log.catches.slice(-11);
+  const rows = log.catches.slice(-8);
   rows.forEach((e, i) => {
-    const y = 200 + i * 42;
-    if (i % 2 === 0) { ctx.fillStyle = 'rgba(47,134,216,0.08)'; ctx.fillRect(30, y - 22, 540, 42); }
-    text(ctx, e.time, 40, y + 6, { size: 16, color: '#5a6a7a', bold: false });
-    drawFish(ctx, SPECIES_BY_ID[e.id], 128, y, 58);
-    text(ctx, e.name + (e.record ? ' ★' : '') + (e.rush ? ' ×2' : ''), 168, y + 7, { size: 19, max: 200, color: e.rush ? '#d0561a' : INK });
-    text(ctx, `${e.kg.toFixed(2)} kg`, 460, y + 7, { size: 19, align: 'right' });
-    text(ctx, `+${money(e.value)}`, 560, y + 7, { size: 21, heavy: true, align: 'right', color: '#1f9a4a' });
+    const y = 194 + i * 34;
+    if (i % 2 === 0) { ctx.fillStyle = 'rgba(47,134,216,0.08)'; ctx.fillRect(30, y - 17, 540, 34); }
+    text(ctx, e.time, 40, y + 6, { size: 15, color: '#5a6a7a', bold: false });
+    drawFish(ctx, SPECIES_BY_ID[e.id], 124, y, 50);
+    const tag = (e.record ? ' ★' : '') + (e.rush ? ' ×2' : '') + (e.orders ? ' · ORDER ✓' : '');
+    text(ctx, e.name + tag, 160, y + 7, { size: 18, max: 230, color: e.rush || e.orders ? '#d0561a' : INK });
+    text(ctx, `${e.kg.toFixed(2)} kg`, 470, y + 7, { size: 18, align: 'right' });
+    text(ctx, `+${money(e.value)}`, 560, y + 7, { size: 20, heavy: true, align: 'right', color: '#1f9a4a' });
   });
-  // the day's event gets the line under the log (it explains a doubled price or a busy afternoon)
-  if (log.event) text(ctx, log.event, 40, 676, { size: 17, heavy: true, color: '#d0561a', max: 530 });
-  else if (log.catches.length > rows.length) text(ctx, `… and ${log.catches.length - rows.length} earlier catches`, 40, 676, { size: 15, color: '#5a6a7a' });
-  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(36, 686); ctx.lineTo(564, 686); ctx.stroke();
-  text(ctx, 'SOLD AT THE DOCK', 40, 712, { size: 20, heavy: true });
-  text(ctx, `+${money(log.earned)}`, 560, 714, { size: 30, heavy: true, align: 'right', color: '#1f9a4a' });
+  if (log.catches.length > rows.length) text(ctx, `… and ${log.catches.length - rows.length} earlier catches`, 40, 466, { size: 14, color: '#5a6a7a' });
+  // the three dock orders: filled ones paid their bonus, the others are marked missed
+  const orders = log.orders || [];
+  text(ctx, `DOCK ORDERS · ${orders.filter((o) => o.done).length}/3 FILLED`, 40, 498, { size: 20, heavy: true, color: '#d0561a' });
+  orders.forEach((o, i) => {
+    const y = 530 + i * 31;
+    ctx.fillStyle = o.done ? '#3ac45a' : '#c8d0d6'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(52, y - 6, 11, 0, 7); ctx.fill(); ctx.stroke();
+    text(ctx, o.done ? '✓' : '✗', 52, y - 5, { size: 14, heavy: true, align: 'center', base: 'middle', color: '#fff' });
+    text(ctx, `${o.who}: ${o.text}`, 72, y, { size: 17, max: 380, color: o.done ? INK : '#7a8a96' });
+    text(ctx, o.done ? `+${money(o.bonus)}` : o.need > 1 ? `${o.got}/${o.need} · missed` : 'missed', 560, y, { size: o.done ? 20 : 15, heavy: o.done, align: 'right', color: o.done ? '#1f9a4a' : '#7a8a96' });
+  });
+  // the day's event gets the line under the orders (it explains a doubled price or a busy afternoon)
+  if (log.event) text(ctx, log.event, 40, 628, { size: 16, heavy: true, color: '#d0561a', max: 530 });
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(36, 642); ctx.lineTo(564, 642); ctx.stroke();
+  const sales = log.sales ?? log.earned;
+  text(ctx, `SALES +${money(sales)} · ORDER BONUSES +${money(log.earned - sales)}`, 40, 670, { size: 17, color: '#3a4a5a', max: 520 });
+  text(ctx, 'PAID AT THE DOCK', 40, 708, { size: 20, heavy: true });
+  text(ctx, `+${money(log.earned)}`, 560, 710, { size: 30, heavy: true, align: 'right', color: '#1f9a4a' });
   // shop
   panel(ctx, 596, 124, 664, 600);
   text(ctx, 'DOCK SHOP', 616, 160, { size: 26, heavy: true });

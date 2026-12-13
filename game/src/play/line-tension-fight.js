@@ -51,7 +51,7 @@ export function updateFight(G, dt) {
   if (G.tension > 90 && Math.floor(f.t * 6) !== Math.floor((f.t - dt) * 6)) G.sfx('twang');
 
   if (G.tension >= SNAP_AT) {
-    G.stats.snaps++;
+    G.stats.snaps++; G.dayStats.snaps++;
     say(G, `LINE SNAPPED at tension ${SNAP_AT} · ease off on runs, or buy stronger line`, '#ff8a7a', 2.2);
     G.sfx('snap');
     return endCast(G, 40);

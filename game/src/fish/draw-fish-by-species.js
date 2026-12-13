@@ -7,10 +7,10 @@ function bodyPath(ctx, lk, L, H) {
   ctx.beginPath();
   if (b === 'flounder') { ctx.ellipse(L * 0.04, 0, L * 0.38, H * 0.5, 0, 0, Math.PI * 2); return; }
   const nx = L * 0.5;
-  const slim = b === 'tuna' || b === 'mackerel' || b === 'sailfish';
+  const slim = b === 'tuna' || b === 'mackerel' || b === 'sailfish' || b === 'eel' || b === 'gar';
   const tb = H * (slim ? 0.09 : 0.16);
   const tx = -L * 0.32;
-  const blunt = ['catfish', 'chub', 'carp', 'sunfish', 'snapper'].includes(b) ? 0.6 : ['pike', 'sturgeon', 'sailfish'].includes(b) ? 0.16 : 0.36;
+  const blunt = b === 'mahi' ? 0.95 : ['catfish', 'chub', 'carp', 'sunfish', 'snapper', 'puffer', 'grouper'].includes(b) ? 0.6 : ['pike', 'sturgeon', 'sailfish', 'gar'].includes(b) ? 0.16 : b === 'eel' ? 0.3 : 0.36;
   const ny = b === 'sturgeon' ? H * 0.1 : b === 'pike' ? H * 0.05 : 0;
   ctx.moveTo(nx, ny);
   ctx.bezierCurveTo(nx - L * 0.02, -H * blunt, L * 0.18, -H * 0.56, -L * 0.02, -H * 0.5);
@@ -42,9 +42,10 @@ function finPaths(ctx, lk, L, H) {
   else if (d === 'rear') { ctx.moveTo(-L * 0.12, top + H * 0.12); ctx.lineTo(-L * 0.2, top - H * 0.3); ctx.lineTo(-L * 0.27, top + H * 0.26); }
   else if (d === 'sail') { ctx.moveTo(L * 0.3, top + H * 0.1); ctx.quadraticCurveTo(L * 0.2, top - H * 2.2, -L * 0.05, top - H * 1.8); ctx.lineTo(-L * 0.16, top + H * 0.1); }
   else if (d === 'fringe') { ctx.ellipse(L * 0.04, 0, L * 0.44, H * 0.6, 0, 0, Math.PI * 2); }
+  else if (d === 'ribbon') { ctx.moveTo(L * 0.18, top + 2); ctx.quadraticCurveTo(-L * 0.08, top - H * 0.5, -L * 0.34, top + H * 0.36); ctx.lineTo(-L * 0.3, top + H * 0.44); ctx.quadraticCurveTo(-L * 0.06, top - H * 0.1, L * 0.16, top + H * 0.12); }
   else { ctx.moveTo(L * 0.08, top); ctx.quadraticCurveTo(-L * 0.02, top - H * 0.34, -L * 0.1, top + 2); }
   // belly fins
-  if (d !== 'fringe') {
+  if (d !== 'fringe' && d !== 'ribbon') {
     ctx.moveTo(L * 0.1, H * 0.46); ctx.lineTo(L * 0.02, H * 0.72); ctx.lineTo(-L * 0.02, H * 0.46);
     ctx.moveTo(-L * 0.12, H * 0.4); ctx.lineTo(-L * 0.2, H * 0.62); ctx.lineTo(-L * 0.23, H * 0.3);
   }
@@ -116,7 +117,8 @@ export function drawFish(ctx, sp, x, y, len, { angle = 0, flip = false, alpha = 
   bodyPath(ctx, lk, L, H); ctx.stroke();
   // bill (sailfish), gill, eye, mouth, whiskers
   const ex = L * (lk.body === 'flounder' ? 0.28 : 0.36), ey = -H * (lk.body === 'flounder' ? 0.12 : 0.12);
-  if (lk.body === 'sailfish') { ctx.beginPath(); ctx.moveTo(L * 0.48, -H * 0.02); ctx.lineTo(L * 0.8, H * 0.02); ctx.lineTo(L * 0.48, H * 0.08); ctx.fillStyle = silhouette ? '#2a4258' : lk.back; ctx.fill(); ctx.stroke(); }
+  const bill = lk.bill || (lk.body === 'sailfish' ? 0.3 : 0); // sailfish bill, gar and needle snouts
+  if (bill) { ctx.beginPath(); ctx.moveTo(L * 0.48, -H * 0.02); ctx.lineTo(L * (0.5 + bill), H * 0.02); ctx.lineTo(L * 0.48, H * 0.08); ctx.fillStyle = silhouette ? '#2a4258' : lk.back; ctx.fill(); ctx.stroke(); }
   ctx.beginPath(); ctx.arc(L * 0.26, 0, H * 0.34, -1.1, 1.1); ctx.lineWidth = Math.max(1, L * 0.01); ctx.stroke();
   if (!silhouette) {
     const er = Math.max(2.2, L * (lk.bigEye ? 0.05 : 0.036));

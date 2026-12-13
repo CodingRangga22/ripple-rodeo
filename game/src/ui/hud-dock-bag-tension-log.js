@@ -1,19 +1,20 @@
 // Bottom HUD on the wooden dock band (out of the water): the BAG with the counted catch, the LINE TENSION gauge
 // (or the cast power meter), the DAY LOG with today's earnings, a content-count strip, messages, the catch pop
 // and the TODAY'S BEST card it docks into. Type is sized to stay readable when the frame is shrunk to a thumbnail.
-import { SPECIES, RARITY_COLOR, WATERS } from '../fish/species-18-plus-3-legendaries.js';
+import { SPECIES, RARITY_COLOR, WATERS } from '../fish/species-33-plus-3-legendaries.js';
 import { RODS, LINES, LURES, equipped } from '../tackle/rods-lines-lures.js';
 import { WEATHER_IDS, SPOT_REACH } from '../water/weather-time-bite-forecast.js';
-import { todayKg, SEASON_DAYS } from '../season/tournament-9-days-3-waters.js';
+import { todayKg, todayEarnings, SEASON_DAYS } from '../season/tournament-9-days-3-waters.js';
 import { GREEN, SNAP_AT } from '../play/line-tension-fight.js';
 import { actionPreview } from '../play/plan-line-preview.js';
+import { FEATS } from '../season/feats-24-badges.js';
 import { catchBanner } from '../play/catch-pop-and-record.js';
 import { drawFish } from '../fish/draw-fish-by-species.js';
-import { SPECIES_BY_ID } from '../fish/species-18-plus-3-legendaries.js';
+import { SPECIES_BY_ID } from '../fish/species-33-plus-3-legendaries.js';
 import { panel, text, bar, chip, money, kgText, roundRect, INK } from './draw-kit-panels-text-buttons.js';
 
 const LEGEND_COUNT = SPECIES.filter((s) => s.rarity === 'legend').length;
-export const CONTENT_COUNTS = `${SPECIES.length} FISH · ${LEGEND_COUNT} LEGENDS · ${WATERS.length * 3} SPOTS · ${RODS.length} RODS · ${LINES.length} LINES · ${LURES.length} LURES · ${WEATHER_IDS.length} WEATHERS · 3 TIMES · ${SEASON_DAYS.length} DAYS`;
+export const CONTENT_COUNTS = `${SPECIES.length} FISH · ${LEGEND_COUNT} LEGENDS · ${WATERS.length * 3} SPOTS · ${RODS.length} RODS · ${LINES.length} LINES · ${LURES.length} LURES · ${WEATHER_IDS.length} WEATHERS · ${FEATS.length} FEATS · 3 ORDERS A DAY · ${SEASON_DAYS.length} DAYS`;
 
 const PANEL_Y = 666, PANEL_H = 98;
 
@@ -44,7 +45,7 @@ function bagPanel(G, ctx) {
 
 function logPanel(G, ctx) {
   panel(ctx, 934, PANEL_Y, 336, PANEL_H);
-  const earned = G.bag.reduce((a, f) => a + f.value, 0);
+  const earned = todayEarnings(G); // sales plus filled order bonuses
   text(ctx, 'DAY LOG', 948, 701, { size: 16, color: '#5a6a7a', heavy: true });
   text(ctx, `TODAY +${money(earned)}`, 1258, 702, { size: 30, heavy: true, align: 'right', color: '#1f9a4a', max: 220 });
   const rows = G.bag.slice(-2).reverse();
@@ -152,6 +153,13 @@ export function drawCatchPop(G, ctx) {
   text(ctx, p.entry.name.toUpperCase(), 120, -40, { size: 26, heavy: true, align: 'center', max: 300 });
   text(ctx, kgText(p.entry.kg), 120, 18, { size: 58, heavy: true, align: 'center', color: '#16324a' });
   text(ctx, `+${money(p.entry.value)}`, 120, 66, { size: 30, heavy: true, align: 'center', color: '#1f9a4a' });
+  // a dock order this fish filled hangs under the card
+  const tags = [...(p.entry.orders || []).map((o) => [`✓ ORDER FILLED · ${o.who.toUpperCase()} +${money(o.bonus)}`, '#3ac45a']),
+    ...(p.entry.feats || []).map((f) => [`★ NEW FEAT · ${f}`, '#ffb02e'])];
+  tags.slice(0, 3).forEach(([label, fill], i) => {
+    panel(ctx, -230, 100 + i * 46, 460, 40, { fill, r: 14, lw: 3 });
+    text(ctx, label, 0, 127 + i * 46, { size: 21, heavy: true, align: 'center', color: '#fff', stroke: INK, lw: 3, max: 440 });
+  });
   ctx.restore();
 }
 

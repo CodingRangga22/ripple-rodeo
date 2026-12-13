@@ -57,6 +57,6 @@ export function tryHook(G, ms) {
   }
   const quality = Math.abs(err) <= win * 0.4 ? 'PERFECT' : 'GOOD';
   G.stats.hooks++;
-  if (quality === 'PERFECT') G.stats.perfect++;
+  if (quality === 'PERFECT') { G.stats.perfect++; G.dayStats.perfect++; }
   startFight(G, b.sp, quality);
 }

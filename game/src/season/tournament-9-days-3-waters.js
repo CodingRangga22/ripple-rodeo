@@ -1,23 +1,26 @@
 // The season: 9 tournament days over 3 waters. Each day has an earnings TARGET; miss it and the season ends.
 // Days 3 and 6 are Legend days (a Legendary may bite out in deeper water). Day 9 is the Legend Final:
 // land the Sunreef Sailfin to win the trophy.
-import { SPECIES_BY_ID } from '../fish/species-18-plus-3-legendaries.js';
+import { SPECIES_BY_ID } from '../fish/species-33-plus-3-legendaries.js';
 import { eventLogLine } from './daily-events-storm-and-market.js';
+import { orderLogLines } from './dock-orders-three-customers.js';
+import { checkFeats } from './feats-24-badges.js';
 
 export const SEASON_DAYS = [
-  { water: 0, target: 40, legend: false },
-  { water: 0, target: 60, legend: false },
-  { water: 0, target: 70, legend: true },
-  { water: 1, target: 130, legend: false },
-  { water: 1, target: 170, legend: false },
-  { water: 1, target: 210, legend: true },
-  { water: 2, target: 300, legend: false },
-  { water: 2, target: 360, legend: false },
+  { water: 0, target: 100, legend: false },
+  { water: 0, target: 115, legend: false },
+  { water: 0, target: 135, legend: true },
+  { water: 1, target: 265, legend: false },
+  { water: 1, target: 295, legend: false },
+  { water: 1, target: 270, legend: true },
+  { water: 2, target: 505, legend: false },
+  { water: 2, target: 565, legend: false },
   { water: 2, target: 0, legend: true, final: 'sailfin' },
 ];
 
+/** Today's sales plus the bonuses of the dock orders already filled. */
 export function todayEarnings(G) {
-  return G.bag.reduce((a, f) => a + f.value, 0);
+  return G.bag.reduce((a, f) => a + f.value, 0) + (G.orders || []).reduce((a, o) => a + (o.done ? o.bonus : 0), 0);
 }
 export function todayKg(G) {
   return G.bag.reduce((a, f) => a + f.kg, 0);
@@ -43,7 +46,9 @@ export function closeDay(G) {
   const d = SEASON_DAYS[G.day];
   G.money += earned;
   G.seasonEarned += earned;
-  G.dayLog.push({ day: G.day, earned, kg: todayKg(G), count: G.bag.length, met, target: d.target, catches: G.bag.slice(), event: eventLogLine(G) });
+  G.dayLog.push({ day: G.day, earned, kg: todayKg(G), count: G.bag.length, met, target: d.target, catches: G.bag.slice(), event: eventLogLine(G),
+    orders: orderLogLines(G), sales: G.bag.reduce((a, f) => a + f.value, 0) });
+  G.dayLog[G.dayLog.length - 1].feats = checkFeats(G).map((f) => f.label); // day-end feats ($500 day, season total)
   G.sfx(met ? 'fanfare' : 'fail');
   if (!met) {
     G.result = { won: false, reason: d.final ? `The ${SPECIES_BY_ID[d.final].name} got away` : `Day ${G.day + 1} target missed by $${d.target - earned}` };

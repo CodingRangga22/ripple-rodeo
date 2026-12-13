@@ -1,9 +1,9 @@
 // SHALLOWS LIFE: the near water between the pier and the spots is alive but quiet: small fish shadows drifting,
 // slow rings where something rises, and lily pads on fresh water (floating sea lettuce on the coast).
 // Pure decoration: nothing here is a bite, so it never competes with the bite-rhythm ripples.
-import { SPECIES } from '../fish/species-18-plus-3-legendaries.js';
+import { SPECIES } from '../fish/species-33-plus-3-legendaries.js';
 import { drawFish } from '../fish/draw-fish-by-species.js';
-import { WATERS } from '../fish/species-18-plus-3-legendaries.js';
+import { WATERS } from '../fish/species-33-plus-3-legendaries.js';
 
 // placed in the near water below the cue banner slot, clear of the three spot buoys
 const SHADOWS = [{ x: 560, y: 612, len: 54, sp: 0.5 }, { x: 350, y: 548, len: 46, sp: -0.4 }, { x: 610, y: 520, len: 38, sp: 0.3 }];

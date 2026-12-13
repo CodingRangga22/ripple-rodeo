@@ -1,5 +1,5 @@
 // Weather, time of day and the bite table: what bites where, when, on which lure.
-import { SPECIES, WATERS } from '../fish/species-18-plus-3-legendaries.js';
+import { SPECIES, WATERS } from '../fish/species-33-plus-3-legendaries.js';
 import { equipped, lureMatches } from '../tackle/rods-lines-lures.js';
 import { SEASON_DAYS } from '../season/tournament-9-days-3-waters.js';
 import { eventBiteMult } from '../season/daily-events-storm-and-market.js';

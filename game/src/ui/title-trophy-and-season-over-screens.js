@@ -1,5 +1,6 @@
 // Title screen, the SEASON WON trophy screen and the SEASON OVER summary.
-import { SPECIES_BY_ID, SPECIES, RARITY_COLOR } from '../fish/species-18-plus-3-legendaries.js';
+import { FEATS, featCount } from '../season/feats-24-badges.js';
+import { SPECIES_BY_ID, SPECIES, RARITY_COLOR } from '../fish/species-33-plus-3-legendaries.js';
 import { drawScene } from '../water/scene-sky-water-shore.js';
 import { drawFish } from '../fish/draw-fish-by-species.js';
 import { drawAngler } from './angler-rod-line-and-hooked-fish.js';
@@ -30,9 +31,9 @@ function stats(G) {
   return [
     ['DAYS FISHED', `${G.dayLog.length} / 9`],
     ['SEASON EARNINGS', money(G.seasonEarned)],
-    ['FISH LANDED', String(G.stats.landed)],
     ['SPECIES FOUND', `${Object.keys(G.dex).length} / ${SPECIES.length}`],
-    ['PERFECT HOOKS', String(G.stats.perfect)],
+    ['FEATS EARNED', `${featCount(G)} / ${FEATS.length}`],
+    ['ORDERS FILLED', String(G.stats.ordersFilled)],
     ['BIGGEST FISH', G.stats.biggest ? kgText(G.stats.biggest.kg) : '—'],
   ];
 }

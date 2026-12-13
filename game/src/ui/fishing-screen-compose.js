@@ -11,6 +11,7 @@ import { drawAngler, drawRodAndLine, drawHookedFish } from './angler-rod-line-an
 import { drawTopHud } from './hud-top-day-rhythm-money.js';
 import { drawBottomHud, drawMessage, drawCatchPop } from './hud-dock-bag-tension-log.js';
 import { button, text, INK } from './draw-kit-panels-text-buttons.js';
+import { drawOrdersChip } from './orders-board-and-live-chip.js';
 import { actions } from '../core/update-loop-and-actions.js';
 
 export function drawFishingScreen(G, ctx) {
@@ -26,6 +27,7 @@ export function drawFishingScreen(G, ctx) {
   if (airborne) drawHookedFish(G, ctx);
   drawCueBanner(G, ctx, line);
   drawTopHud(G, ctx);
+  drawOrdersChip(G, ctx);
   drawBottomHud(G, ctx);
   if (G.phase === 'ready' && targetMet(G)) {
     button(G, ctx, 'GOAL MET · END DAY [E]', 1000, 154, 268, 44, () => actions.endDayEarly(G), { color: '#1f9a4a', size: 17 });

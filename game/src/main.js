@@ -23,6 +23,8 @@ const SCREENS = { title: drawTitleScreen, plan: drawPlanScreen, fish: drawFishin
 function render() {
   G.buttons = [];
   ctx.save();
+  // deep-water base under every screen, so no part of the frame is ever left transparent
+  ctx.fillStyle = '#1c6fa8'; ctx.fillRect(0, 0, 1280, 800);
   SCREENS[G.screen](G, ctx);
   ctx.restore();
 }
