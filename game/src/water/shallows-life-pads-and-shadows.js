@@ -20,7 +20,27 @@ function lilyPad(ctx, x, y, r, sea) {
   ctx.restore();
 }
 
-/** Coast shallows: kelp tips breaking the surface, foam lines, pink coral by the pier rocks and shells on the sandbar. */
+/** One kelp frond: a tapering olive-brown ribbon that waves along its length and leans with the current. */
+function kelpFrond(ctx, bx, by, h, ph, k) {
+  const N = 12, left = [], right = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, lean = u * u * 26 + k * u * 6;
+    const x = bx + lean + Math.sin(u * 7 + ph * 1.6) * 6 * u, y = by - u * h;
+    const w = 7.5 * (1 - u * 0.75) * (0.8 + 0.2 * Math.sin(u * 13 + ph));
+    left.push([x - w, y]); right.push([x + w, y]);
+  }
+  ctx.beginPath(); ctx.moveTo(...left[0]);
+  for (const p of left) ctx.lineTo(...p);
+  for (const p of right.reverse()) ctx.lineTo(...p);
+  ctx.closePath();
+  ctx.fillStyle = k === 0 ? '#8a7a2a' : '#6f7a26'; ctx.fill();
+  ctx.strokeStyle = '#3e4614'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+  // a lighter midrib
+  ctx.strokeStyle = 'rgba(214,200,110,0.7)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); left.forEach((p, i) => { const r = right[N - i]; const mx = (p[0] + r[0]) / 2, my = p[1]; i ? ctx.lineTo(mx, my) : ctx.moveTo(mx, my); }); ctx.stroke();
+}
+
+/** Coast shallows: kelp fronds, foam lines, pink coral by the pier rocks and shells on the sandbar. */
 function coastShallows(ctx, t) {
   ctx.save(); ctx.lineCap = 'round';
   // coral heads under the surface by the pier rocks
@@ -30,14 +50,9 @@ function coastShallows(ctx, t) {
     branch(); ctx.strokeStyle = c; ctx.lineWidth = 6; branch();
     ctx.fillStyle = c; for (const a of [-1.1, -0.5, 0.1, 0.7, 1.2]) { ctx.beginPath(); ctx.arc(x + a * 20, y - 34 + Math.abs(a) * 6, 5, 0, 7); ctx.fill(); }
   }
-  // kelp tips swaying at the surface, with air bladders
+  // kelp: wavy ribbon fronds rising from below and leaning with the current toward the open water
   for (const [x, y] of [[352, 500], [392, 514], [566, 556]]) {
-    ctx.strokeStyle = '#6b7a2a'; ctx.lineWidth = 5;
-    for (let k = -1; k <= 1; k++) {
-      const sw = Math.sin(t * 1.3 + x + k) * 5;
-      ctx.beginPath(); ctx.moveTo(x + k * 8, y + 26); ctx.quadraticCurveTo(x + k * 10 + sw, y + 10, x + k * 14 + sw * 1.4, y - 6); ctx.stroke();
-      ctx.fillStyle = '#a8a83a'; ctx.beginPath(); ctx.arc(x + k * 14 + sw * 1.4, y - 7, 4, 0, 7); ctx.fill();
-    }
+    for (let k = -1; k <= 1; k++) kelpFrond(ctx, x + k * 9, y + 34, 58 + k * 8, t + k * 1.3 + x * 0.01, k);
   }
   // sea foam lines
   ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 3;

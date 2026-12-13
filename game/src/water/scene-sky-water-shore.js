@@ -14,11 +14,11 @@ const PALETTES = [
 // horizon (dawn east/left, dusk west/right), warm the clouds and hills, and tint the water's surface layer.
 const LIGHT = {
   dawn: { sky: ['#f7a6b4', '#ffc8a8', '#ffe8c4'], sun: [200, 58], core: '#ffe2a8', glow: 'rgba(255,190,170,0.45)', cloud: 'rgba(255,232,236,0.95)',
-    water: ['#8fd3d2', '#5aa6c6', '#3f6fa8', '#4a4f8e'], path: '#ffe0e4',
+    water: [[0, '#ffd6c8'], [0.1, '#f6b8c4'], [0.24, '#8fd3d2'], [0.5, '#5aa6c6'], [0.8, '#3f6fa8'], [1, '#4a4f8e']], path: '#ffb8c8', pathHi: '#fff0f4',
     hills: 'rgba(255,170,170,0.22)', surface: ['rgba(255,190,190,0.24)', 'rgba(255,190,190,0)'], glitter: 'rgba(255,226,214,0.6)' },
   noon: null,
   dusk: { sky: ['#f0805a', '#ffad5c', '#ffd98a'], sun: [1100, 62], core: '#ffb43a', glow: 'rgba(255,150,60,0.5)', cloud: 'rgba(255,214,170,0.95)',
-    water: ['#66b9c4', '#3a88b4', '#2e5596', '#3b3678'], path: '#ffd46a',
+    water: [[0, '#ffc27a'], [0.11, '#ff9e78'], [0.24, '#5cb8c4'], [0.5, '#3a86b2'], [0.8, '#2e5596'], [1, '#3b3678']], path: '#ffb21e', pathHi: '#fff3a8',
     hills: 'rgba(255,130,40,0.22)', surface: ['rgba(255,170,120,0.1)', 'rgba(255,170,120,0)'], glitter: 'rgba(255,214,120,0.6)' },
 };
 
@@ -78,8 +78,9 @@ export function drawScene(G, ctx, waterIdx, { weather = 'sunny', clock = 600, sp
   // water body: light at the surface, deeper blue toward the pier
   g = ctx.createLinearGradient(0, HORIZON, 0, WATER_BOTTOM);
   // noon: each water's own blues; dawn and dusk: warm teal at the horizon sinking into deep blue-violet by the pier
-  const wc = L ? L.water : [pal.water[0], pal.water[1], pal.water[2], '#0b5a8a'];
-  g.addColorStop(0, wc[0]); g.addColorStop(0.4, wc[1]); g.addColorStop(0.8, wc[2]); g.addColorStop(1, wc[3]);
+  // dawn and dusk open with the sky's warm reflection in a thin band under the shore, then teal, then blue-violet
+  const wc = L ? L.water : [[0, pal.water[0]], [0.4, pal.water[1]], [0.8, pal.water[2]], [1, '#0b5a8a']];
+  for (const [o, c] of wc) g.addColorStop(o, c);
   ctx.fillStyle = g; ctx.fillRect(0, HORIZON, 1280, WATER_BOTTOM - HORIZON);
   if (L) { g = ctx.createLinearGradient(0, HORIZON, 0, HORIZON + 200); g.addColorStop(0, L.surface[0]); g.addColorStop(1, L.surface[1]); ctx.fillStyle = g; ctx.fillRect(0, HORIZON, 1280, 200); }
   drawLightShafts(ctx, sx, t, L);
@@ -125,12 +126,17 @@ function drawSunPath(ctx, sx, t, L) {
   for (let i = 0; i < 22; i++) {
     const u = i / 21, y = HORIZON + 5 + u * u * 300, half = 26 + u * 120;
     const pieces = 2 + (i % 3);
+    // the path widens toward the viewer and drifts toward the near water (sandbar and splash side)
+    const cxp = sx - u * 170, wide = half + u * 60;
     for (let k = 0; k < pieces; k++) {
-      const off = ((k + 0.5) / pieces - 0.5) * half * 2 + Math.sin(t * 2.2 + i * 1.9 + k * 2.7) * 10;
-      const len = half * (0.35 + 0.4 * (((i * 7 + k * 3) % 5) / 4)) / pieces * 2;
-      ctx.globalAlpha = 0.95 - u * 0.45;
-      ctx.strokeStyle = L.path; ctx.lineWidth = 2.5 + u * 2.5;
-      ctx.beginPath(); ctx.moveTo(sx + off - len / 2, y); ctx.lineTo(sx + off + len / 2, y); ctx.stroke();
+      const off = ((k + 0.5) / pieces - 0.5) * wide * 2 + Math.sin(t * 2.2 + i * 1.9 + k * 2.7) * 10;
+      const len = wide * (0.45 + 0.4 * (((i * 7 + k * 3) % 5) / 4)) / pieces * 2;
+      const x0 = cxp + off - len / 2, x1 = cxp + off + len / 2, lw = 3 + u * 4.5;
+      ctx.globalAlpha = 1 - u * 0.2;
+      ctx.strokeStyle = L.path; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+      ctx.strokeStyle = L.pathHi; ctx.lineWidth = lw * 0.4; // bright core so the strokes glint
+      ctx.beginPath(); ctx.moveTo(x0 + len * 0.15, y - lw * 0.15); ctx.lineTo(x1 - len * 0.15, y - lw * 0.15); ctx.stroke();
     }
   }
   ctx.restore();
