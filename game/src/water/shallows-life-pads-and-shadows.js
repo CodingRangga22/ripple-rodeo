@@ -6,7 +6,7 @@ import { drawFish } from '../fish/draw-fish-by-species.js';
 import { WATERS } from '../fish/species-33-plus-3-legendaries.js';
 
 // fish swimming below the surface near the spot flags (clear of the cue banner slot), shaded so they read as fish
-const SHADOWS = [{ x: 520, y: 592, len: 62, sp: 0.5 }, { x: 360, y: 540, len: 48, sp: -0.4 }, { x: 790, y: 478, len: 46, sp: 0.3 }, { x: 640, y: 612, len: 40, sp: -0.3 }];
+const SHADOWS = [{ x: 520, y: 592, len: 62, sp: 0.5 }, { x: 500, y: 506, len: 48, sp: -0.4 }, { x: 790, y: 478, len: 46, sp: 0.3 }, { x: 640, y: 612, len: 40, sp: -0.3 }];
 const RINGS = [{ x: 480, y: 625, ph: 0 }, { x: 330, y: 615, ph: 0.45 }];
 const PADS = [{ x: 352, y: 492, r: 26 }, { x: 390, y: 506, r: 17 }, { x: 560, y: 560, r: 22 }];
 
@@ -56,7 +56,7 @@ function coastShallows(ctx, t) {
 
 export function drawShallowsLife(G, ctx, waterIdx) {
   const water = WATERS[waterIdx], sea = water.id === 'coast', t = G.time;
-  const locals = SPECIES.filter((s) => s.water === water.id && s.rarity === 'common');
+  const locals = SPECIES.filter((s) => s.water === water.id && s.rarity === 'common' && !['flounder', 'puffer'].includes(s.look.body));
   SHADOWS.forEach((s, i) => {
     const sp = locals[i % locals.length] || SPECIES[0];
     const dx = Math.sin(t * 0.3 + i * 2) * 30;

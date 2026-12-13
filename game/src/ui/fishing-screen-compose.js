@@ -2,7 +2,7 @@
 // → HUD in the sky band and on the dock band → catch pop and messages on top.
 import { SEASON_DAYS, targetMet } from '../season/tournament-9-days-3-waters.js';
 import { weatherNow } from '../water/weather-time-bite-forecast.js';
-import { drawScene } from '../water/scene-sky-water-shore.js';
+import { drawScene, waterPoint } from '../water/scene-sky-water-shore.js';
 import { drawRipples, drawSplashes } from '../water/ripple-rhythm-on-water.js';
 import { drawShallowsLife } from '../water/shallows-life-pads-and-shadows.js';
 import { drawCueBanner } from './cue-banner-on-the-water.js';
@@ -15,7 +15,8 @@ import { drawOrdersChip } from './orders-board-and-live-chip.js';
 import { actions } from '../core/update-loop-and-actions.js';
 
 export function drawFishingScreen(G, ctx) {
-  drawScene(G, ctx, SEASON_DAYS[G.day].water, { weather: weatherNow(G), clock: G.clock, spot: G.spot });
+  const leap = G.phase === 'fight' && G.fish && G.fish.leapH > 0.05 ? waterPoint(G.fish.dist, G.fish.lateral) : null;
+  drawScene(G, ctx, SEASON_DAYS[G.day].water, { weather: weatherNow(G), clock: G.clock, spot: G.spot, clearOf: leap && { x: leap.x, y: leap.y, r: 190 } });
   drawShallowsLife(G, ctx, SEASON_DAYS[G.day].water);
   drawRipples(G, ctx);
   drawSplashes(G, ctx);

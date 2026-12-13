@@ -162,22 +162,26 @@ function drawLeapSplash(G, ctx, p, surfaceY, flip, leapH, tail) {
     ctx.strokeStyle = `rgba(255,255,255,${0.85 * (1 - g)})`; ctx.lineWidth = 3.5 - g * 2;
     ctx.beginPath(); ctx.ellipse(p.x - s * w * 0.3, surfaceY + 4, w * (0.5 + g * 0.9), 10 + g * 12, 0, 0, 7); ctx.stroke();
   }
-  // splash crown: white jets rising from the break point
-  const cx = p.x - s * w * 0.3, n = 9;
-  ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.strokeStyle = 'rgba(160,215,240,0.9)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(cx - w * 0.8, surfaceY + 6);
-  for (let i = 0; i <= n; i++) {
-    const u = i / n, x = cx - w * 0.8 + u * w * 1.6, h = (18 + 34 * Math.sin(u * Math.PI)) * (0.6 + 0.4 * leapH) * (0.75 + 0.25 * Math.sin(i * 2.3 + t * 7));
-    ctx.lineTo(x - w * 0.04, surfaceY + 2); ctx.lineTo(x, surfaceY - h); ctx.lineTo(x + w * 0.04, surfaceY + 2);
-  }
-  ctx.lineTo(cx + w * 0.8, surfaceY + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
-  // droplet arcs thrown out of the crown
+  // splash crown: a foam mound with curved jets of varied height and lean, each tipped with a droplet
+  const cx = p.x - s * w * 0.3;
   ctx.fillStyle = 'rgba(255,255,255,0.95)';
-  for (let a = 0; a < 8; a++) {
-    const dir = a < 4 ? -1 : 1, spread = (a % 4) + 1;
-    for (let j = 1; j <= 4; j++) {
-      const u = j / 4.5, x = cx + dir * spread * w * 0.28 * u * 1.6, y = surfaceY - 8 - (70 + spread * 8) * u * (1 - u) * 2.2;
-      ctx.beginPath(); ctx.arc(x, y, 4.2 - j * 0.6, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx, surfaceY + 2, w * 0.75, 11, 0, Math.PI, 0); ctx.fill();
+  const JETS = [[-0.95, 0.55, -1.0], [-0.7, 0.8, -0.7], [-0.42, 1.0, -0.4], [-0.18, 0.75, -0.15], [0.05, 1.15, 0.05], [0.3, 0.85, 0.25], [0.55, 1.05, 0.5], [0.78, 0.7, 0.8], [0.98, 0.5, 1.05]];
+  JETS.forEach(([fx, fh, lean], i) => {
+    const bx0 = cx + fx * w * 0.7, h = (30 + 34 * fh) * (0.6 + 0.4 * leapH) * (0.85 + 0.15 * Math.sin(t * 6 + i * 1.3));
+    const tipX = bx0 + lean * w * 0.35, tipY = surfaceY - h, ctrlX = bx0 + lean * w * 0.05, ctrlY = surfaceY - h * 0.9;
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 3 + fh * 4;
+    ctx.beginPath(); ctx.moveTo(bx0, surfaceY + 2); ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.97)';
+    ctx.beginPath(); ctx.arc(tipX + lean * 6, tipY - 4, 2.5 + fh * 3, 0, 7); ctx.fill();
+  });
+  // droplet arcs thrown out of the crown, falling back in curves of varied size
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  for (let a = 0; a < 10; a++) {
+    const dir = a % 2 ? 1 : -1, reach = 0.5 + ((a * 37) % 10) / 10, rise = 50 + ((a * 53) % 7) * 9;
+    for (let j = 1; j <= 5; j++) {
+      const u = j / 5.5, x = cx + dir * reach * w * 1.1 * u, y = surfaceY - 10 - rise * 4 * u * (1 - u) + u * 20;
+      ctx.beginPath(); ctx.arc(x, y, (2 + ((a + j) % 3)) * (1.1 - u * 0.5), 0, 7); ctx.fill();
     }
   }
   // spray trail streaming off the tail back down the leap's arc to the break point

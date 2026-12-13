@@ -14,10 +14,12 @@ const PALETTES = [
 // horizon (dawn east/left, dusk west/right), warm the clouds and hills, and tint the water's surface layer.
 const LIGHT = {
   dawn: { sky: ['#f7a6b4', '#ffc8a8', '#ffe8c4'], sun: [200, 58], core: '#ffe2a8', glow: 'rgba(255,190,170,0.45)', cloud: 'rgba(255,232,236,0.95)',
+    water: ['#8fd3d2', '#5aa6c6', '#3f6fa8', '#4a4f8e'], path: '#ffe0e4',
     hills: 'rgba(255,170,170,0.22)', surface: ['rgba(255,190,190,0.24)', 'rgba(255,190,190,0)'], glitter: 'rgba(255,226,214,0.6)' },
   noon: null,
   dusk: { sky: ['#f0805a', '#ffad5c', '#ffd98a'], sun: [1100, 62], core: '#ffb43a', glow: 'rgba(255,150,60,0.5)', cloud: 'rgba(255,214,170,0.95)',
-    hills: 'rgba(255,130,40,0.22)', surface: ['rgba(255,196,90,0.22)', 'rgba(255,196,90,0)'], glitter: 'rgba(255,214,120,0.6)' },
+    water: ['#66b9c4', '#3a88b4', '#2e5596', '#3b3678'], path: '#ffd46a',
+    hills: 'rgba(255,130,40,0.22)', surface: ['rgba(255,170,120,0.1)', 'rgba(255,170,120,0)'], glitter: 'rgba(255,214,120,0.6)' },
 };
 
 function cloud(ctx, x, y, s, color) {
@@ -52,7 +54,7 @@ function farShore(ctx, waterIdx, pal, t) {
 /** Distance (0..1 of the water) to screen point. */
 export const waterPoint = (d, lateral = 0) => ({ x: 330 + d * 800 + lateral * 300, y: 625 - d * 235 });
 
-export function drawScene(G, ctx, waterIdx, { weather = 'sunny', clock = 600, spot = 0, showBuoys = true, menu = false } = {}) {
+export function drawScene(G, ctx, waterIdx, { weather = 'sunny', clock = 600, spot = 0, showBuoys = true, menu = false, clearOf = null } = {}) {
   const pal = PALETTES[waterIdx], tod = timeOfDay(clock), t = G.time, L = LIGHT[tod];
   // sky
   let g = ctx.createLinearGradient(0, 0, 0, HORIZON);
@@ -75,15 +77,16 @@ export function drawScene(G, ctx, waterIdx, { weather = 'sunny', clock = 600, sp
   if (L) { ctx.fillStyle = L.hills; ctx.fillRect(0, HORIZON - 110, 1280, 110); }
   // water body: light at the surface, deeper blue toward the pier
   g = ctx.createLinearGradient(0, HORIZON, 0, WATER_BOTTOM);
-  g.addColorStop(0, pal.water[0]); g.addColorStop(0.4, pal.water[1]); g.addColorStop(0.8, pal.water[2]); g.addColorStop(1, '#0b5a8a');
+  // noon: each water's own blues; dawn and dusk: warm teal at the horizon sinking into deep blue-violet by the pier
+  const wc = L ? L.water : [pal.water[0], pal.water[1], pal.water[2], '#0b5a8a'];
+  g.addColorStop(0, wc[0]); g.addColorStop(0.4, wc[1]); g.addColorStop(0.8, wc[2]); g.addColorStop(1, wc[3]);
   ctx.fillStyle = g; ctx.fillRect(0, HORIZON, 1280, WATER_BOTTOM - HORIZON);
   if (L) { g = ctx.createLinearGradient(0, HORIZON, 0, HORIZON + 200); g.addColorStop(0, L.surface[0]); g.addColorStop(1, L.surface[1]); ctx.fillStyle = g; ctx.fillRect(0, HORIZON, 1280, 200); }
   drawLightShafts(ctx, sx, t, L);
   // sun glitter column (golden at dawn and dusk) and wave strokes
   ctx.fillStyle = L ? L.glitter : 'rgba(255,255,230,0.55)';
-  if (L) { // a low sun lays a wide, broken reflection path across the near water
-    for (let i = 0; i < 18; i++) { const y = HORIZON + 6 + i * i * 1.1, w = 40 + i * 9; ctx.fillRect(sx - w / 2 + Math.sin(t * 2 + i * 1.7) * 14, y, w * (0.35 + 0.65 * ((i * 5) % 4) / 3), 3); }
-  } else for (let i = 0; i < 26; i++) { const y = HORIZON + 6 + i * 13, w = 10 + i * 2.5; ctx.fillRect(sx - w / 2 + Math.sin(t * 2 + i) * 8, y, w * (0.4 + 0.6 * ((i * 7) % 3) / 2), 2.5); }
+  if (L) drawSunPath(ctx, sx, t, L);
+  else for (let i = 0; i < 26; i++) { const y = HORIZON + 6 + i * 13, w = 10 + i * 2.5; ctx.fillRect(sx - w / 2 + Math.sin(t * 2 + i) * 8, y, w * (0.4 + 0.6 * ((i * 7) % 3) / 2), 2.5); }
   ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.lineWidth = 2;
   const chop = weather === 'breeze' ? 1.8 : 1;
   for (let i = 0; i < 40; i++) {
@@ -102,7 +105,7 @@ export function drawScene(G, ctx, waterIdx, { weather = 'sunny', clock = 600, sp
   // fish shadows cruising (what lives here)
   ctx.fillStyle = 'rgba(10,40,70,0.16)';
   for (let i = 0; i < 5; i++) { const x = ((i * 300 + t * (18 + i * 5)) % 1500) - 100, y = 420 + (i * 47) % 200; ctx.beginPath(); ctx.ellipse(x, y, 30 + i * 6, 9, 0, 0, 7); ctx.fill(); }
-  if (showBuoys) drawBuoys(ctx, spot, t);
+  if (showBuoys) drawBuoys(ctx, spot, t, clearOf);
   if (!menu) drawShoreDecor(ctx, waterIdx, t); // menu screens keep only sky and water behind their panels
   if (!menu) drawPier(ctx);
   // weather overlays
@@ -114,6 +117,23 @@ export function drawScene(G, ctx, waterIdx, { weather = 'sunny', clock = 600, sp
     g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(250,252,255,0.62)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g; ctx.fillRect(0, HORIZON - 120, 1280, 280);
   }
+}
+
+/** The low sun's reflection: shimmering broken golden strokes from under the sun on the horizon toward the viewer. */
+function drawSunPath(ctx, sx, t, L) {
+  ctx.save(); ctx.lineCap = 'round';
+  for (let i = 0; i < 22; i++) {
+    const u = i / 21, y = HORIZON + 5 + u * u * 300, half = 26 + u * 120;
+    const pieces = 2 + (i % 3);
+    for (let k = 0; k < pieces; k++) {
+      const off = ((k + 0.5) / pieces - 0.5) * half * 2 + Math.sin(t * 2.2 + i * 1.9 + k * 2.7) * 10;
+      const len = half * (0.35 + 0.4 * (((i * 7 + k * 3) % 5) / 4)) / pieces * 2;
+      ctx.globalAlpha = 0.95 - u * 0.45;
+      ctx.strokeStyle = L.path; ctx.lineWidth = 2.5 + u * 2.5;
+      ctx.beginPath(); ctx.moveTo(sx + off - len / 2, y); ctx.lineTo(sx + off + len / 2, y); ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 /** Soft light shafts slanting down from the surface (from the sun's side), faint enough to keep the HUD readable. */
@@ -131,10 +151,12 @@ function drawLightShafts(ctx, sx, t, L) {
 
 export const BUOY_COLORS = ['#ffcf2a', '#ff7a2f', '#ff3f6a'];
 
-function drawBuoys(ctx, spot, t) {
+function drawBuoys(ctx, spot, t, clearOf) {
   for (let i = 0; i < 3; i++) {
     const d = i === 0 ? 0.3 : i === 1 ? 0.58 : 0.86;
     const p = waterPoint(d, -0.42 + i * 0.02);
+    // a buoy sinks out of view while a leaping fish's splash lands on it, so the splash reads cleanly
+    if (clearOf && Math.abs(p.x - clearOf.x) < clearOf.r && Math.abs(p.y - clearOf.y) < 70) continue;
     const bob = Math.sin(t * 2 + i) * 2, s = 1 - d * 0.35;
     if (i === spot) { ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, 26 * s, 7 * s, 0, 0, 7); ctx.stroke(); }
     ctx.fillStyle = BUOY_COLORS[i]; ctx.strokeStyle = '#14283a'; ctx.lineWidth = 2;
