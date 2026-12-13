@@ -7,11 +7,11 @@ export const SEASON_DAYS = [
   { water: 0, target: 40, legend: false },
   { water: 0, target: 60, legend: false },
   { water: 0, target: 80, legend: true },
-  { water: 1, target: 120, legend: false },
-  { water: 1, target: 155, legend: false },
-  { water: 1, target: 190, legend: true },
-  { water: 2, target: 225, legend: false },
-  { water: 2, target: 270, legend: false },
+  { water: 1, target: 130, legend: false },
+  { water: 1, target: 170, legend: false },
+  { water: 1, target: 210, legend: true },
+  { water: 2, target: 300, legend: false },
+  { water: 2, target: 360, legend: false },
   { water: 2, target: 0, legend: true, final: 'sailfin' },
 ];
 

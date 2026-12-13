@@ -5,7 +5,7 @@ import { drawFish } from '../fish/draw-fish-by-species.js';
 import { drawAngler } from './angler-rod-line-and-hooked-fish.js';
 import { drawTrophy, drawSeasonRoad } from './season-map-and-spot-plan-screen.js';
 import { CONTENT_COUNTS } from './hud-dock-bag-tension-log.js';
-import { panel, text, button, money, kgText, INK } from './draw-kit-panels-text-buttons.js';
+import { panel, text, button, money, kgText, roundRect, INK } from './draw-kit-panels-text-buttons.js';
 import { actions } from '../core/update-loop-and-actions.js';
 
 export function drawTitleScreen(G, ctx, restart) {
@@ -59,11 +59,18 @@ export function drawWonScreen(G, ctx) {
   // the biggest of each Legendary species, one card each
   const best = {};
   for (const e of G.stats.legends) if (!best[e.id] || e.kg > best[e.id].kg) best[e.id] = e;
-  Object.values(best).slice(0, 3).forEach((e, i) => {
-    const y = 236 + i * 84;
-    drawFish(ctx, SPECIES_BY_ID[e.id], 770, y + 14, 150);
-    text(ctx, e.name, 900, y - 6, { size: 22, heavy: true, max: 340 });
-    text(ctx, `${kgText(e.kg)} · +${money(e.value)}`, 900, y + 24, { size: 20, color: '#1f9a4a' });
+  // one tile per Legend, side by side; each fish is clipped to its own tile so tall sails never overlap
+  SPECIES.filter((s) => s.rarity === 'legend').forEach((sp, i) => {
+    const e = best[sp.id], tx = 636 + i * 208, ty = 184, tw = 196, th = 262;
+    panel(ctx, tx, ty, tw, th, { fill: e ? '#fff8e8' : '#dfe8ee', stroke: e ? '#ff9a1a' : '#8a9aa8', lw: 4, shadow: false });
+    ctx.save(); roundRect(ctx, tx + 4, ty + 4, tw - 8, 150, 10); ctx.clip();
+    const tall = sp.look.dorsal === 'sail';
+    drawFish(ctx, sp, tx + tw / 2 + (tall ? -4 : 6), ty + (tall ? 98 : 80), Math.min(tall ? 150 : 172, 74 / sp.look.h), { silhouette: !e });
+    ctx.restore();
+    text(ctx, e ? sp.name : '???', tx + tw / 2, ty + 180, { size: 18, heavy: true, align: 'center', max: tw - 14 });
+    if (!e) { text(ctx, 'NOT LANDED', tx + tw / 2, ty + 222, { size: 20, heavy: true, align: 'center', color: '#5a6a7a' }); return; }
+    text(ctx, kgText(e.kg), tx + tw / 2, ty + 216, { size: 30, heavy: true, align: 'center' });
+    text(ctx, `+${money(e.value)}`, tx + tw / 2, ty + 248, { size: 22, heavy: true, align: 'center', color: '#1f9a4a' });
   });
   // stats
   panel(ctx, 20, 480, 1240, 150);

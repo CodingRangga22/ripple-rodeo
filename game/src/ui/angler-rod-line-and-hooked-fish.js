@@ -4,8 +4,12 @@ import { drawFish } from '../fish/draw-fish-by-species.js';
 import { waterPoint } from '../water/scene-sky-water-shore.js';
 import { drawBobber } from '../water/ripple-rhythm-on-water.js';
 
-const HANDS = { x: 214, y: 500 };
-const ROD_LEN = 215;
+// The angler is drawn in its own small frame (feet at 172,588) and scaled up from the feet so it reads at thumbnail size;
+// the rod starts at the scaled hands.
+const FEET = { x: 172, y: 588 }, ANGLER_SCALE = 1.4;
+const HANDS_LOCAL = { x: 214, y: 500 };
+const HANDS = { x: FEET.x + (HANDS_LOCAL.x - FEET.x) * ANGLER_SCALE, y: FEET.y + (HANDS_LOCAL.y - FEET.y) * ANGLER_SCALE };
+const ROD_LEN = 248;
 
 export function hookedFishPos(f) {
   const p = waterPoint(f.dist, f.lateral);
@@ -37,7 +41,7 @@ export function drawAngler(G, ctx, { pose = 'fish' } = {}) {
   const tension = G.phase === 'fight' ? G.tension : 0;
   const lean = pose === 'cheer' ? 0 : tension / 100 * 0.12;
   ctx.save();
-  ctx.translate(x, feet); ctx.rotate(-lean); ctx.translate(-x, -feet);
+  ctx.translate(x, feet); ctx.rotate(-lean); ctx.scale(ANGLER_SCALE, ANGLER_SCALE); ctx.translate(-x, -feet);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = '#14283a'; ctx.lineWidth = 3;
   // legs and boots
   ctx.fillStyle = '#2f5fa8';
@@ -56,7 +60,7 @@ export function drawAngler(G, ctx, { pose = 'fish' } = {}) {
   ctx.fillStyle = '#e2443a'; ctx.fillRect(159, 430, 32, 6); ctx.strokeRect(159, 430, 32, 6);
   // arms
   ctx.strokeStyle = '#ff5a3c'; ctx.lineWidth = 11;
-  const hx = pose === 'cheer' ? 205 : HANDS.x, hy = pose === 'cheer' ? 420 + Math.sin(t * 6) * 4 : HANDS.y;
+  const hx = pose === 'cheer' ? 205 : HANDS_LOCAL.x, hy = pose === 'cheer' ? 420 + Math.sin(t * 6) * 4 : HANDS_LOCAL.y;
   ctx.beginPath(); ctx.moveTo(186, 488); ctx.lineTo(hx, hy); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(160, 488); ctx.lineTo(pose === 'cheer' ? 140 : hx - 10, pose === 'cheer' ? 420 + Math.cos(t * 6) * 4 : hy + 8); ctx.stroke();
   ctx.restore();
