@@ -9,7 +9,7 @@ import { forecastOdds, SPOT_REACH, WEATHERS } from '../water/weather-time-bite-f
 import { drawScene, BUOY_COLORS } from '../water/scene-sky-water-shore.js';
 import { drawFish } from '../fish/draw-fish-by-species.js';
 import { weatherIcon } from './hud-top-day-rhythm-money.js';
-import { panel, text, button, chip, money, INK } from './draw-kit-panels-text-buttons.js';
+import { panel, text, button, chip, money, INK, dimBackdrop } from './draw-kit-panels-text-buttons.js';
 import { drawOrdersBoard } from './orders-board-and-live-chip.js';
 import { actions } from '../core/update-loop-and-actions.js';
 
@@ -48,17 +48,20 @@ export function drawTrophy(ctx, x, y, s) {
 
 export function drawPlanScreen(G, ctx) {
   const d = SEASON_DAYS[G.day];
-  drawScene(G, ctx, d.water, { weather: G.forecast[G.day].am, clock: G.clock, spot: G.spot });
-  panel(ctx, 20, 14, 1240, 84, { fill: '#ffffff' });
-  text(ctx, `DAY ${G.day + 1} OF 9 · ${WATERS[d.water].name}`, 40, 72, { size: 46, heavy: true, max: 820 });
-  text(ctx, goalText(G), 1240, 50, { size: 26, heavy: true, align: 'right', color: '#d0561a', max: 380 });
-  text(ctx, `${d.legend && !d.final ? 'LEGEND DAY · a Legendary lurks out deep' : 'MORNING PLAN · pick a spot + lure'} · BANK ${money(G.money)}`, 1240, 84, { size: 17, heavy: true, align: 'right', color: '#5a6a7a', max: 420 });
+  drawScene(G, ctx, d.water, { weather: G.forecast[G.day].am, clock: G.clock, spot: G.spot, showBuoys: false, menu: true });
+  dimBackdrop(ctx, 0.5);
+  // sunrise-orange header: the morning screen reads differently from the green dock and the navy Fishdex
+  const hg = ctx.createLinearGradient(0, 14, 0, 98); hg.addColorStop(0, '#ff9a3c'); hg.addColorStop(1, '#f06a2a');
+  panel(ctx, 20, 14, 1240, 84, { fill: hg });
+  text(ctx, `DAY ${G.day + 1} OF 9 · ${WATERS[d.water].name}`, 40, 72, { size: 46, heavy: true, max: 820, color: '#ffffff', stroke: '#14283a', lw: 5 });
+  text(ctx, goalText(G), 1240, 50, { size: 26, heavy: true, align: 'right', color: '#fff3c4', stroke: '#14283a', lw: 4, max: 380 });
+  text(ctx, `${d.legend && !d.final ? 'LEGEND DAY · a Legendary lurks out deep' : 'MORNING PLAN · pick a spot + lure'} · BANK ${money(G.money)}`, 1240, 84, { size: 17, heavy: true, align: 'right', color: '#ffffff', max: 420 });
   drawSeasonRoad(G, ctx, 108);
   const { rod } = equipped(G);
   for (let i = 0; i < 3; i++) {
     const x = 20 + i * 418, y = 222, w = 404, h = 200, sel = i === G.spot;
     const locked = rod.cast < SPOT_REACH[i];
-    panel(ctx, x, y, w, h, { fill: locked ? 'rgba(230,236,240,0.95)' : 'rgba(255,255,255,0.95)', stroke: sel ? '#ff7a2f' : INK, lw: sel ? 6 : 3 });
+    panel(ctx, x, y, w, h, { fill: locked ? '#e6ecf0' : '#ffffff', stroke: sel ? '#ff7a2f' : INK, lw: sel ? 6 : 3 });
     ctx.fillStyle = BUOY_COLORS[i]; ctx.beginPath(); ctx.arc(x + 28, y + 28, 15, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
     text(ctx, String(i + 1), x + 28, y + 29, { size: 17, align: 'center', base: 'middle', heavy: true });
     text(ctx, WATERS[d.water].spots[i].toUpperCase(), x + 52, y + 38, { size: 25, heavy: true, max: 210 });

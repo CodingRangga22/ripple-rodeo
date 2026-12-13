@@ -1,6 +1,6 @@
 // The angler on the pier, the rod (bending with line tension), the line (sag when slack, glowing red near SNAP)
 // and the hooked fish at the end of it: under the surface, or leaping clear with a splash.
-import { drawFish } from '../fish/draw-fish-by-species.js';
+import { drawFish, fishMouthPoint } from '../fish/draw-fish-by-species.js';
 import { waterPoint } from '../water/scene-sky-water-shore.js';
 import { drawBobber } from '../water/ripple-rhythm-on-water.js';
 
@@ -13,6 +13,19 @@ const ROD_LEN = 248;
 
 // drawn size only (the fight never reads it): hooked fish are drawn large so the catch reads at thumbnail size
 const HOOKED_DRAW_SCALE = 1.5;
+
+/** The hooked fish's pose as drawn: position, length, facing and tilt (airborne fish pitch through the leap). */
+function hookedPose(f) {
+  const p = hookedFishPos(f), flip = f.style.dir < 0, air = f.leapH > 0.05;
+  const angle = air ? (f.style.phaseT / (f.style.dur || 1) - 0.5) * 1.1 * (flip ? 1 : -1) : 0;
+  return { ...p, y: air ? p.y : p.y + 6, flip, air, angle };
+}
+
+/** The exact point the line ties on: the hooked fish's mouth. */
+export function hookedMouth(f) {
+  const q = hookedPose(f);
+  return fishMouthPoint(f.sp, q.x, q.y, q.len, q.angle, q.flip);
+}
 
 export function hookedFishPos(f) {
   const p = waterPoint(f.dist, f.lateral);
@@ -76,9 +89,7 @@ export function drawRodAndLine(G, ctx, target) {
   let tx = bx + Math.cos(ang) * ROD_LEN, ty = by + Math.sin(ang) * ROD_LEN;
   let end = null, tension = 0;
   if (G.phase === 'fight' && G.fish) {
-    const fp = hookedFishPos(G.fish);
-    const flip = G.fish.style.dir < 0;
-    end = { x: fp.x + (flip ? -1 : 1) * fp.len * 0.48, y: fp.y };
+    end = hookedMouth(G.fish);
     tension = G.tension;
     // bend the tip toward the fish
     const dx = end.x - tx, dy = end.y - ty, d = Math.hypot(dx, dy) || 1, bend = (tension / 100) * 85;
@@ -99,8 +110,10 @@ export function drawRodAndLine(G, ctx, target) {
   const color = tension > 90 ? '#ff3b30' : tension > 78 ? '#ffa020' : '#ffffff';
   ctx.save();
   if (tension > 78) { ctx.shadowColor = color; ctx.shadowBlur = 16; }
-  ctx.strokeStyle = 'rgba(20,40,58,0.5)'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my, end.x, end.y); ctx.stroke();
-  ctx.strokeStyle = color; ctx.lineWidth = tension > 78 ? 3.2 : 2.4; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my, end.x, end.y); ctx.stroke();
+  // 3 px line with a dark 1 px outline either side, so it reads over sky, sand and water alike
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#14283a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my, end.x, end.y); ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my, end.x, end.y); ctx.stroke();
   ctx.restore();
   if (G.phase === 'wait' || G.phase === 'flight') drawBobber(ctx, end.x, end.y, G.phase === 'wait' ? G.bobDip : 0, G.time);
   return { tip: { x: tx, y: ty }, end }; // where the line runs, so overlays can keep clear of it
@@ -109,19 +122,13 @@ export function drawRodAndLine(G, ctx, target) {
 export function drawHookedFish(G, ctx) {
   const f = G.fish;
   if (!f) return;
-  const p = hookedFishPos(f);
-  const flip = f.style.dir < 0;
-  const air = f.leapH > 0.05;
+  const q = hookedPose(f), p = q, flip = q.flip;
   const surfaceY = waterPoint(f.dist, f.lateral).y;
-  if (air) {
-    const tilt = (f.style.phaseT / (f.style.dur || 1) - 0.5) * 1.1 * (flip ? 1 : -1);
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * p.len * 0.45, surfaceY + Math.sin(a) * 6 - Math.abs(Math.sin(G.time * 9 + i)) * 14 * f.leapH, 4 + (i % 3), 0, 7); ctx.fill(); }
-    drawFish(ctx, f.sp, p.x, p.y, p.len, { flip, angle: tilt, wiggle: G.time * 18 });
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(p.x - (flip ? -1 : 1) * p.len * (0.55 + i * 0.07), p.y + Math.sin(i * 2) * 10 + i * 4, 3 + (i % 2) * 2, 0, 7); ctx.fill(); }
+  if (q.air) {
+    drawLeapSplash(G, ctx, p, surfaceY, flip, f.leapH, fishMouthPoint(f.sp, p.x, p.y, p.len * 1.05, q.angle, !flip));
+    drawFish(ctx, f.sp, p.x, p.y, p.len, { flip, angle: q.angle, wiggle: G.time * 18 });
   } else {
-    drawFish(ctx, f.sp, p.x, p.y + 6, p.len, { flip, alpha: 0.82, wiggle: G.time * (f.style.run ? 20 : 8) });
+    drawFish(ctx, f.sp, p.x, p.y, p.len, { flip, alpha: 0.82, wiggle: G.time * (f.style.run ? 20 : 8) });
     // surface over the fish's back, thrash spray
     ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(p.x, surfaceY - 6, p.len * 0.6, 9, 0, 0, 7); ctx.stroke();
@@ -129,4 +136,55 @@ export function drawHookedFish(G, ctx) {
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc(p.x + Math.sin(G.time * 11 + i * 1.7) * p.len * 0.4, surfaceY - 8 - Math.abs(Math.sin(G.time * 13 + i)) * 18 * thr, 3.5, 0, 7); ctx.fill(); }
   }
+  drawHookAtMouth(ctx, hookedMouth(f), flip);
+}
+
+/** A short steel leader and a small hook at the fish's mouth, drawn over the fish so the tie-on point is plain. */
+function drawHookAtMouth(ctx, m, flip) {
+  const s = flip ? -1 : 1;
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.strokeStyle = '#14283a'; ctx.lineWidth = 4.5;
+  ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - 7 * s, m.y + 6); ctx.arc(m.x - 7 * s, m.y + 11, 5, -Math.PI / 2, Math.PI, flip); ctx.stroke();
+  ctx.strokeStyle = '#d8e2ea'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - 7 * s, m.y + 6); ctx.arc(m.x - 7 * s, m.y + 11, 5, -Math.PI / 2, Math.PI, flip); ctx.stroke();
+  ctx.fillStyle = '#14283a'; ctx.beginPath(); ctx.arc(m.x, m.y, 3.2, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.arc(m.x, m.y, 1.8, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+/** Leap splash: an expanding ring where the fish broke the surface, a splash crown with droplet arcs, and a spray trail off the tail. */
+function drawLeapSplash(G, ctx, p, surfaceY, flip, leapH, tail) {
+  const s = flip ? -1 : 1, w = p.len * 0.5, t = G.time;
+  ctx.save();
+  // expanding rings on the water under the fish
+  for (let k = 0; k < 3; k++) {
+    const g = ((t * 0.9 + k / 3) % 1);
+    ctx.strokeStyle = `rgba(255,255,255,${0.85 * (1 - g)})`; ctx.lineWidth = 3.5 - g * 2;
+    ctx.beginPath(); ctx.ellipse(p.x - s * w * 0.3, surfaceY + 4, w * (0.5 + g * 0.9), 10 + g * 12, 0, 0, 7); ctx.stroke();
+  }
+  // splash crown: white jets rising from the break point
+  const cx = p.x - s * w * 0.3, n = 9;
+  ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.strokeStyle = 'rgba(160,215,240,0.9)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx - w * 0.8, surfaceY + 6);
+  for (let i = 0; i <= n; i++) {
+    const u = i / n, x = cx - w * 0.8 + u * w * 1.6, h = (18 + 34 * Math.sin(u * Math.PI)) * (0.6 + 0.4 * leapH) * (0.75 + 0.25 * Math.sin(i * 2.3 + t * 7));
+    ctx.lineTo(x - w * 0.04, surfaceY + 2); ctx.lineTo(x, surfaceY - h); ctx.lineTo(x + w * 0.04, surfaceY + 2);
+  }
+  ctx.lineTo(cx + w * 0.8, surfaceY + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // droplet arcs thrown out of the crown
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  for (let a = 0; a < 8; a++) {
+    const dir = a < 4 ? -1 : 1, spread = (a % 4) + 1;
+    for (let j = 1; j <= 4; j++) {
+      const u = j / 4.5, x = cx + dir * spread * w * 0.28 * u * 1.6, y = surfaceY - 8 - (70 + spread * 8) * u * (1 - u) * 2.2;
+      ctx.beginPath(); ctx.arc(x, y, 4.2 - j * 0.6, 0, 7); ctx.fill();
+    }
+  }
+  // spray trail streaming off the tail back down the leap's arc to the break point
+  for (let i = 1; i <= 10; i++) {
+    const u = i / 11, x = tail.x + (cx - tail.x) * u, y = tail.y + (surfaceY - 20 - tail.y) * u * u - Math.sin(u * Math.PI) * 18;
+    ctx.globalAlpha = 0.95 - u * 0.5;
+    for (const o of [-7, 7]) { ctx.beginPath(); ctx.arc(x + o * (1 - u) + Math.sin(i * 2.3) * 3, y + o * 0.4, 4.6 - u * 2.4, 0, 7); ctx.fill(); }
+  }
+  ctx.restore();
 }

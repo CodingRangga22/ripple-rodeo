@@ -13,7 +13,7 @@ function badge(ctx, o, x, y, r) {
 
 /** The board on the plan screen: three customers, each order with its bonus and status. */
 export function drawOrdersBoard(G, ctx, x, y, w, h) {
-  panel(ctx, x, y, w, h, { fill: 'rgba(255,250,236,0.97)' });
+  panel(ctx, x, y, w, h, { fill: '#fffaec' });
   const done = (G.orders || []).filter((o) => o.done).length;
   text(ctx, "TODAY'S DOCK ORDERS", x + 16, y + 28, { size: 20, heavy: true, color: '#d0561a' });
   text(ctx, `bonus paid with today's sales · ${done}/3 filled`, x + w - 16, y + 27, { size: 15, align: 'right', color: '#5a6a7a' });

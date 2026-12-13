@@ -91,6 +91,12 @@ function pattern(ctx, lk, L, H, rnd) {
 
 function seeded(n) { let s = n; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
 
+/** Where the mouth of a fish drawn with drawFish(ctx, sp, x, y, len, { angle, flip }) is on screen (the line's hook point). */
+export function fishMouthPoint(sp, x, y, len, angle = 0, flip = false) {
+  const lx = len * 0.47 * (flip ? -1 : 1), ly = len * sp.look.h * 0.1;
+  return { x: x + lx * Math.cos(angle) - ly * Math.sin(angle), y: y + lx * Math.sin(angle) + ly * Math.cos(angle) };
+}
+
 export function drawFish(ctx, sp, x, y, len, { angle = 0, flip = false, alpha = 1, silhouette = false, wiggle = 0 } = {}) {
   const lk = sp.look, L = len, H = len * lk.h;
   ctx.save();

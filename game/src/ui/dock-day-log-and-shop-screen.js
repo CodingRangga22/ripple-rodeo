@@ -5,17 +5,20 @@ import { SEASON_DAYS } from '../season/tournament-9-days-3-waters.js';
 import { SHOP_SHELVES, owns, buyOrEquip } from '../season/dock-shop-upgrades.js';
 import { drawScene } from '../water/scene-sky-water-shore.js';
 import { drawFish } from '../fish/draw-fish-by-species.js';
-import { panel, text, button, money, INK } from './draw-kit-panels-text-buttons.js';
+import { panel, text, button, money, INK, dimBackdrop } from './draw-kit-panels-text-buttons.js';
 import { actions } from '../core/update-loop-and-actions.js';
 
 export function drawDockScreen(G, ctx) {
   const log = G.dayLog[G.dayLog.length - 1];
   const d = SEASON_DAYS[log.day];
-  drawScene(G, ctx, d.water, { weather: G.forecast[log.day].pm, clock: 17 * 60 + 40, showBuoys: false });
-  panel(ctx, 20, 14, 1240, 96, { fill: '#ffffff' });
-  text(ctx, `DAY ${log.day + 1} · +${money(log.earned)} EARNED`, 40, 80, { size: 54, heavy: true, color: '#1f9a4a', max: 800 });
-  text(ctx, `TARGET $${log.target} ✓ MET`, 1240, 52, { size: 26, heavy: true, align: 'right', color: '#1f9a4a' });
-  text(ctx, `${WATERS[d.water].name} · BANK ${money(G.money)}`, 1240, 88, { size: 20, align: 'right', color: '#5a6a7a', max: 420 });
+  drawScene(G, ctx, d.water, { weather: G.forecast[log.day].pm, clock: 17 * 60 + 40, showBuoys: false, menu: true });
+  dimBackdrop(ctx, 0.5);
+  // green header: payday at the dock (orange = morning plan, navy = Fishdex)
+  const hg = ctx.createLinearGradient(0, 14, 0, 110); hg.addColorStop(0, '#34c06a'); hg.addColorStop(1, '#1f9a4a');
+  panel(ctx, 20, 14, 1240, 96, { fill: hg });
+  text(ctx, `DAY ${log.day + 1} · +${money(log.earned)} EARNED`, 40, 80, { size: 54, heavy: true, color: '#ffffff', stroke: '#14283a', lw: 5, max: 800 });
+  text(ctx, `TARGET $${log.target} ✓ MET`, 1240, 52, { size: 26, heavy: true, align: 'right', color: '#fff3c4', stroke: '#14283a', lw: 4 });
+  text(ctx, `${WATERS[d.water].name} · BANK ${money(G.money)}`, 1240, 88, { size: 20, heavy: true, align: 'right', color: '#ffffff', max: 420 });
   // catch log
   panel(ctx, 20, 124, 560, 600);
   text(ctx, "TODAY'S CATCH LOG", 40, 160, { size: 26, heavy: true });

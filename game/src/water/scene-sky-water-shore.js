@@ -10,7 +10,15 @@ const PALETTES = [
   { sky: ['#47b4ff', '#e0f5ff'], hills: ['#8fb8e8', '#4f9e5e'], water: ['#5ab6f0', '#2a86d8', '#1a64b4'], tree: '#2f7a4a' },
   { sky: ['#36c4ff', '#ecfcff'], hills: ['#ffe6a8', '#7fd08a'], water: ['#3adbd6', '#14b0c8', '#0d86b8'], tree: '#3f9a4a' },
 ];
-const TINT = { dawn: ['rgba(255,150,130,0.42)', 'rgba(255,214,150,0.5)'], noon: null, dusk: ['rgba(255,120,80,0.45)', 'rgba(255,196,90,0.55)'] };
+// Time-of-day light. Noon keeps each water's own bright palette; dawn and dusk repaint the sky, drop the sun to the
+// horizon (dawn east/left, dusk west/right), warm the clouds and hills, and tint the water's surface layer.
+const LIGHT = {
+  dawn: { sky: ['#f7a6b4', '#ffc8a8', '#ffe8c4'], sun: [200, 58], core: '#ffe2a8', glow: 'rgba(255,190,170,0.45)', cloud: 'rgba(255,232,236,0.95)',
+    hills: 'rgba(255,170,170,0.22)', surface: ['rgba(255,190,190,0.24)', 'rgba(255,190,190,0)'], glitter: 'rgba(255,226,214,0.6)' },
+  noon: null,
+  dusk: { sky: ['#f0805a', '#ffad5c', '#ffd98a'], sun: [1100, 62], core: '#ffb43a', glow: 'rgba(255,150,60,0.5)', cloud: 'rgba(255,214,170,0.95)',
+    hills: 'rgba(255,130,40,0.22)', surface: ['rgba(255,196,90,0.22)', 'rgba(255,196,90,0)'], glitter: 'rgba(255,214,120,0.6)' },
+};
 
 function cloud(ctx, x, y, s, color) {
   ctx.fillStyle = color;
@@ -44,29 +52,38 @@ function farShore(ctx, waterIdx, pal, t) {
 /** Distance (0..1 of the water) to screen point. */
 export const waterPoint = (d, lateral = 0) => ({ x: 330 + d * 800 + lateral * 300, y: 625 - d * 235 });
 
-export function drawScene(G, ctx, waterIdx, { weather = 'sunny', clock = 600, spot = 0, showBuoys = true } = {}) {
-  const pal = PALETTES[waterIdx], tod = timeOfDay(clock), t = G.time;
+export function drawScene(G, ctx, waterIdx, { weather = 'sunny', clock = 600, spot = 0, showBuoys = true, menu = false } = {}) {
+  const pal = PALETTES[waterIdx], tod = timeOfDay(clock), t = G.time, L = LIGHT[tod];
   // sky
   let g = ctx.createLinearGradient(0, 0, 0, HORIZON);
-  g.addColorStop(0, pal.sky[0]); g.addColorStop(1, pal.sky[1]);
+  if (L) { g.addColorStop(0, L.sky[0]); g.addColorStop(0.55, L.sky[1]); g.addColorStop(1, L.sky[2]); }
+  else { g.addColorStop(0, pal.sky[0]); g.addColorStop(1, pal.sky[1]); }
   ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, HORIZON);
-  if (TINT[tod]) { g = ctx.createLinearGradient(0, 0, 0, HORIZON); g.addColorStop(0, TINT[tod][0]); g.addColorStop(1, TINT[tod][1]); ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, HORIZON); }
-  // sun travels 06:00 -> 18:00
+  // the sun: high and pale at noon (travelling with the clock), big and low near the horizon at dawn and dusk
   const k = Math.min(1, Math.max(0, (clock - 360) / 720));
-  const sx = 120 + k * 1040, sy = HORIZON - 30 - Math.sin(k * Math.PI) * 220;
-  ctx.fillStyle = 'rgba(255,240,170,0.35)'; ctx.beginPath(); ctx.arc(sx, sy, 70, 0, 7); ctx.fill();
-  ctx.fillStyle = tod === 'noon' ? '#fff6b0' : '#ffd26a'; ctx.beginPath(); ctx.arc(sx, sy, 40, 0, 7); ctx.fill();
-  const cloudColor = weather === 'drizzle' ? 'rgba(170,186,204,0.95)' : 'rgba(255,255,255,0.92)';
+  const sx = L ? L.sun[0] : 120 + k * 1040, sy = L ? HORIZON - L.sun[1] : HORIZON - 30 - Math.sin(k * Math.PI) * 220;
+  if (L) {
+    g = ctx.createRadialGradient(sx, sy, 20, sx, sy, 260); g.addColorStop(0, L.glow); g.addColorStop(1, 'rgba(255,200,120,0)');
+    ctx.fillStyle = g; ctx.fillRect(sx - 260, sy - 260, 520, 520);
+  }
+  ctx.fillStyle = L ? L.glow : 'rgba(255,240,170,0.35)'; ctx.beginPath(); ctx.arc(sx, sy, L ? 78 : 70, 0, 7); ctx.fill();
+  ctx.fillStyle = L ? L.core : '#fff6b0'; ctx.beginPath(); ctx.arc(sx, sy, L ? 50 : 40, 0, 7); ctx.fill();
+  const cloudColor = weather === 'drizzle' ? 'rgba(170,186,204,0.95)' : L ? L.cloud : 'rgba(255,255,255,0.92)';
   const speed = weather === 'breeze' ? 22 : 6;
   for (let i = 0; i < 6; i++) cloud(ctx, ((i * 260 + t * speed) % 1500) - 160, 70 + (i % 3) * 55, 0.8 + (i % 2) * 0.4, cloudColor);
   farShore(ctx, waterIdx, pal, t);
-  // water body
+  if (L) { ctx.fillStyle = L.hills; ctx.fillRect(0, HORIZON - 110, 1280, 110); }
+  // water body: light at the surface, deeper blue toward the pier
   g = ctx.createLinearGradient(0, HORIZON, 0, WATER_BOTTOM);
-  g.addColorStop(0, pal.water[0]); g.addColorStop(0.45, pal.water[1]); g.addColorStop(1, pal.water[2]);
+  g.addColorStop(0, pal.water[0]); g.addColorStop(0.4, pal.water[1]); g.addColorStop(0.8, pal.water[2]); g.addColorStop(1, '#0b5a8a');
   ctx.fillStyle = g; ctx.fillRect(0, HORIZON, 1280, WATER_BOTTOM - HORIZON);
-  // sun glitter column and wave strokes
-  ctx.fillStyle = 'rgba(255,255,230,0.55)';
-  for (let i = 0; i < 26; i++) { const y = HORIZON + 6 + i * 13, w = 10 + i * 2.5; ctx.fillRect(sx - w / 2 + Math.sin(t * 2 + i) * 8, y, w * (0.4 + 0.6 * ((i * 7) % 3) / 2), 2.5); }
+  if (L) { g = ctx.createLinearGradient(0, HORIZON, 0, HORIZON + 200); g.addColorStop(0, L.surface[0]); g.addColorStop(1, L.surface[1]); ctx.fillStyle = g; ctx.fillRect(0, HORIZON, 1280, 200); }
+  drawLightShafts(ctx, sx, t, L);
+  // sun glitter column (golden at dawn and dusk) and wave strokes
+  ctx.fillStyle = L ? L.glitter : 'rgba(255,255,230,0.55)';
+  if (L) { // a low sun lays a wide, broken reflection path across the near water
+    for (let i = 0; i < 18; i++) { const y = HORIZON + 6 + i * i * 1.1, w = 40 + i * 9; ctx.fillRect(sx - w / 2 + Math.sin(t * 2 + i * 1.7) * 14, y, w * (0.35 + 0.65 * ((i * 5) % 4) / 3), 3); }
+  } else for (let i = 0; i < 26; i++) { const y = HORIZON + 6 + i * 13, w = 10 + i * 2.5; ctx.fillRect(sx - w / 2 + Math.sin(t * 2 + i) * 8, y, w * (0.4 + 0.6 * ((i * 7) % 3) / 2), 2.5); }
   ctx.strokeStyle = 'rgba(255,255,255,0.32)'; ctx.lineWidth = 2;
   const chop = weather === 'breeze' ? 1.8 : 1;
   for (let i = 0; i < 40; i++) {
@@ -74,12 +91,20 @@ export function drawScene(G, ctx, waterIdx, { weather = 'sunny', clock = 600, sp
     const x = ((i * 211 + t * 12 * chop) % 1360) - 40;
     ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + w / 2, y - 4 * chop, x + w, y); ctx.stroke();
   }
+  // long gentle wave highlights rolling toward the pier
+  ctx.strokeStyle = L ? 'rgba(255,236,200,0.5)' : 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2.5;
+  for (let i = 0; i < 7; i++) {
+    const y = HORIZON + 30 + i * 46, x0 = ((i * 173 + t * 9) % 1400) - 200, w = 160 + i * 30;
+    ctx.beginPath(); ctx.moveTo(x0, y);
+    for (let x = 0; x <= w; x += 20) ctx.lineTo(x0 + x, y + Math.sin(x * 0.05 + t + i) * 2.5);
+    ctx.stroke();
+  }
   // fish shadows cruising (what lives here)
   ctx.fillStyle = 'rgba(10,40,70,0.16)';
   for (let i = 0; i < 5; i++) { const x = ((i * 300 + t * (18 + i * 5)) % 1500) - 100, y = 420 + (i * 47) % 200; ctx.beginPath(); ctx.ellipse(x, y, 30 + i * 6, 9, 0, 0, 7); ctx.fill(); }
   if (showBuoys) drawBuoys(ctx, spot, t);
-  drawShoreDecor(ctx, waterIdx, t);
-  drawPier(ctx);
+  if (!menu) drawShoreDecor(ctx, waterIdx, t); // menu screens keep only sky and water behind their panels
+  if (!menu) drawPier(ctx);
   // weather overlays
   if (weather === 'drizzle') {
     ctx.strokeStyle = 'rgba(230,240,255,0.55)'; ctx.lineWidth = 1.5;
@@ -89,6 +114,19 @@ export function drawScene(G, ctx, waterIdx, { weather = 'sunny', clock = 600, sp
     g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(250,252,255,0.62)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g; ctx.fillRect(0, HORIZON - 120, 1280, 280);
   }
+}
+
+/** Soft light shafts slanting down from the surface (from the sun's side), faint enough to keep the HUD readable. */
+function drawLightShafts(ctx, sx, t, L) {
+  ctx.save();
+  ctx.fillStyle = L ? 'rgba(255,230,180,0.08)' : 'rgba(255,255,255,0.09)';
+  const lean = (sx - 640) / 640 * -90;
+  for (let i = 0; i < 6; i++) {
+    const x = 120 + i * 210 + Math.sin(t * 0.4 + i) * 20, w = 34 + (i % 3) * 18;
+    ctx.beginPath(); ctx.moveTo(x, HORIZON + 4); ctx.lineTo(x + w, HORIZON + 4);
+    ctx.lineTo(x + w * 2.2 + lean, WATER_BOTTOM); ctx.lineTo(x + w * 0.6 + lean, WATER_BOTTOM); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
 }
 
 export const BUOY_COLORS = ['#ffcf2a', '#ff7a2f', '#ff3f6a'];

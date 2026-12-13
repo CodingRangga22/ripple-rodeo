@@ -13,7 +13,12 @@ export function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-export function panel(ctx, x, y, w, h, { fill = 'rgba(255,255,255,0.92)', stroke = INK, r = 14, lw = 3, shadow = true } = {}) {
+/** Dims the world behind a menu screen so its opaque panels sit on a calm backdrop (no scenery peeking through). */
+export function dimBackdrop(ctx, alpha = 0.5) {
+  ctx.fillStyle = `rgba(10,36,60,${alpha})`; ctx.fillRect(0, 0, 1280, 800);
+}
+
+export function panel(ctx, x, y, w, h, { fill = '#fbfdff', stroke = INK, r = 14, lw = 3, shadow = true } = {}) {
   ctx.save();
   if (shadow) { ctx.shadowColor = 'rgba(10,40,70,0.28)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4; }
   roundRect(ctx, x, y, w, h, r);
