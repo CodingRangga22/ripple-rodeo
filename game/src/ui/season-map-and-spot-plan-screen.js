@@ -3,6 +3,7 @@
 import { WATERS, RARITY_COLOR } from '../fish/species-18-plus-3-legendaries.js';
 import { LURES, equipped } from '../tackle/rods-lines-lures.js';
 import { SEASON_DAYS, goalText } from '../season/tournament-9-days-3-waters.js';
+import { eventLabel } from '../season/daily-events-storm-and-market.js';
 import { forecastOdds, SPOT_REACH, WEATHERS } from '../water/weather-time-bite-forecast.js';
 import { drawScene, BUOY_COLORS } from '../water/scene-sky-water-shore.js';
 import { drawFish } from '../fish/draw-fish-by-species.js';
@@ -48,7 +49,7 @@ export function drawPlanScreen(G, ctx) {
   panel(ctx, 20, 14, 1240, 84, { fill: '#ffffff' });
   text(ctx, `DAY ${G.day + 1} OF 9 · ${WATERS[d.water].name}`, 40, 72, { size: 46, heavy: true, max: 820 });
   text(ctx, goalText(G), 1240, 50, { size: 26, heavy: true, align: 'right', color: '#d0561a', max: 380 });
-  text(ctx, d.legend && !d.final ? 'LEGEND DAY · a Legendary lurks at spot 3' : `BANK ${money(G.money)}`, 1240, 84, { size: 18, align: 'right', color: '#5a6a7a', max: 380 });
+  text(ctx, d.legend && !d.final ? 'LEGEND DAY · a Legendary lurks out deep' : `BANK ${money(G.money)}`, 1240, 84, { size: 18, align: 'right', color: '#5a6a7a', max: 380 });
   drawSeasonRoad(G, ctx, 108);
   const { rod } = equipped(G);
   for (let i = 0; i < 3; i++) {
@@ -89,7 +90,9 @@ export function drawPlanScreen(G, ctx) {
   text(ctx, 'FORECAST', 36, 620, { size: 16, heavy: true, color: '#5a6a7a' });
   weatherIcon(ctx, f.am, 64, 664, 1.4); text(ctx, `AM ${WEATHERS[f.am].name}`, 104, 672, { size: 22, heavy: true });
   weatherIcon(ctx, f.pm, 324, 664, 1.4); text(ctx, `PM ${WEATHERS[f.pm].name}`, 364, 672, { size: 22, heavy: true });
-  text(ctx, 'DAWN 06-10 · NOON 10-15 · DUSK 15-18 — each fish has its hours and weather', 36, 702, { size: 15, color: '#3a4a5a', max: 790 });
+  // today's event takes the hint line: it is the one thing on this screen that changes the plan most
+  if (G.event) text(ctx, `TODAY: ${eventLabel(G)}`, 36, 703, { size: 19, heavy: true, color: '#d0561a', max: 790 });
+  else text(ctx, 'DAWN 06-10 · NOON 10-15 · DUSK 15-18 — each fish has its hours and weather', 36, 702, { size: 15, color: '#3a4a5a', max: 790 });
   button(G, ctx, 'GO FISHING ▶', 860, 592, 400, 120, () => actions.goFishing(G), { color: '#ff7a2f', size: 40, sub: '[SPACE]' });
   button(G, ctx, 'FISHDEX [F]', 20, 724, 240, 56, () => actions.openDex(G), { color: '#7a4ad0', size: 20 });
   text(ctx, '[1][2][3] spot · [Q][E] lure · [M] mute', 1260, 760, { size: 16, align: 'right', color: '#ffffff', stroke: INK, lw: 4 });

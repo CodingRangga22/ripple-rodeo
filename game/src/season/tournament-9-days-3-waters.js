@@ -1,12 +1,13 @@
 // The season: 9 tournament days over 3 waters. Each day has an earnings TARGET; miss it and the season ends.
-// Days 3 and 6 are Legend days (a Legendary may bite at the far spot). Day 9 is the Legend Final:
+// Days 3 and 6 are Legend days (a Legendary may bite out in deeper water). Day 9 is the Legend Final:
 // land the Sunreef Sailfin to win the trophy.
 import { SPECIES_BY_ID } from '../fish/species-18-plus-3-legendaries.js';
+import { eventLogLine } from './daily-events-storm-and-market.js';
 
 export const SEASON_DAYS = [
   { water: 0, target: 40, legend: false },
   { water: 0, target: 60, legend: false },
-  { water: 0, target: 80, legend: true },
+  { water: 0, target: 70, legend: true },
   { water: 1, target: 130, legend: false },
   { water: 1, target: 170, legend: false },
   { water: 1, target: 210, legend: true },
@@ -42,7 +43,7 @@ export function closeDay(G) {
   const d = SEASON_DAYS[G.day];
   G.money += earned;
   G.seasonEarned += earned;
-  G.dayLog.push({ day: G.day, earned, kg: todayKg(G), count: G.bag.length, met, target: d.target, catches: G.bag.slice() });
+  G.dayLog.push({ day: G.day, earned, kg: todayKg(G), count: G.bag.length, met, target: d.target, catches: G.bag.slice(), event: eventLogLine(G) });
   G.sfx(met ? 'fanfare' : 'fail');
   if (!met) {
     G.result = { won: false, reason: d.final ? `The ${SPECIES_BY_ID[d.final].name} got away` : `Day ${G.day + 1} target missed by $${d.target - earned}` };

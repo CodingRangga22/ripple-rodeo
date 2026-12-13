@@ -71,7 +71,7 @@ export const SPECIES = [
     times: ['dawn'], weathers: ['sunny'], tags: ['squid', 'shiny'], rarity: 'rare',
     look: L('tuna', '#1e3a7a', '#e8eef4', '#ffd020', { h: 0.31, tail: 'lunate', dorsal: 'twin', pattern: 'finlets', accent: '#ffd020' }) },
   // ---- The three Legendaries (one per water, far spot, legend days only) ----
-  { id: 'copperjaw', name: 'Copperjaw Sturgeon', water: 'river', spots: [2], kg: [16, 24], price: 16, rhythm: 'n.n...n.n...B', tempo: 180, fight: 'legend',
+  { id: 'copperjaw', name: 'Copperjaw Sturgeon', water: 'river', spots: [1, 2], kg: [9, 14], price: 16, rhythm: 'n.n...n.n...B', tempo: 180, fight: 'legend',
     times: ['dawn', 'dusk'], weathers: ['sunny', 'breeze', 'drizzle', 'fog'], tags: ['bottom', 'worm'], rarity: 'legend',
     look: L('sturgeon', '#b8662a', '#f6dcae', '#d88a4a', { h: 0.2, tail: 'shark', dorsal: 'rear', pattern: 'scutes', whiskers: true, accent: '#ffe2b0' }) },
   { id: 'ghostcarp', name: 'Glassmere Ghost Carp', water: 'lake', spots: [2], kg: [14, 22], price: 18, rhythm: 'n.n.n...n.n.n...B', tempo: 160, fight: 'legend',

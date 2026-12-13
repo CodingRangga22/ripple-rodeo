@@ -1,6 +1,7 @@
 // CATCH: the fish lands with its weight on the scale, a price, and a record flag. It goes in today's bag and the Fishdex.
 import { clockText } from '../water/weather-time-bite-forecast.js';
 import { castTarget, endCast } from './cast-aim-power.js';
+import { eventPriceMult } from '../season/daily-events-storm-and-market.js';
 
 export function fishValue(sp, kg) {
   return Math.round(sp.price * kg + (sp.rarity === 'rare' ? 15 : sp.rarity === 'legend' ? 120 : 2));
@@ -12,7 +13,8 @@ export function landFish(G) {
   const record = !!prev && f.kg > prev.best;
   const first = !prev;
   G.dex[sp.id] = { count: (prev ? prev.count : 0) + 1, best: Math.max(prev ? prev.best : 0, f.kg) };
-  const entry = { id: sp.id, name: sp.name, kg: f.kg, value: fishValue(sp, f.kg), time: clockText(G.clock), record, first, rarity: sp.rarity };
+  const mult = eventPriceMult(G, sp); // MARKET RUSH pays double for one species today
+  const entry = { id: sp.id, name: sp.name, kg: f.kg, value: fishValue(sp, f.kg) * mult, time: clockText(G.clock), record, first, rarity: sp.rarity, rush: mult > 1 };
   G.bag.push(entry);
   G.stats.landed++;
   if (!G.stats.biggest || f.kg > G.stats.biggest.kg) G.stats.biggest = entry;

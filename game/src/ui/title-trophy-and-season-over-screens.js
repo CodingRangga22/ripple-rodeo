@@ -55,7 +55,9 @@ export function drawWonScreen(G, ctx) {
   text(ctx, '9/9 DAYS', 400, 456, { size: 34, heavy: true, align: 'center', color: '#fff', stroke: INK, lw: 6 });
   // legendary catches
   panel(ctx, 620, 130, 640, 330);
-  text(ctx, 'LEGENDS LANDED', 640, 166, { size: 24, heavy: true, color: '#ff9a1a' });
+  const legendTotal = SPECIES.filter((s) => s.rarity === 'legend').length;
+  const legendCount = new Set(G.stats.legends.map((e) => e.id)).size;
+  text(ctx, `${legendCount}/${legendTotal} LEGENDS LANDED`, 640, 168, { size: 28, heavy: true, color: '#ff9a1a' });
   // the biggest of each Legendary species, one card each
   const best = {};
   for (const e of G.stats.legends) if (!best[e.id] || e.kg > best[e.id].kg) best[e.id] = e;

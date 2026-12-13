@@ -2,6 +2,7 @@
 import { SPECIES, WATERS } from '../fish/species-18-plus-3-legendaries.js';
 import { equipped, lureMatches } from '../tackle/rods-lines-lures.js';
 import { SEASON_DAYS } from '../season/tournament-9-days-3-waters.js';
+import { eventBiteMult } from '../season/daily-events-storm-and-market.js';
 
 export const WEATHERS = {
   sunny: { name: 'SUNNY', icon: 'sun' },
@@ -62,6 +63,7 @@ export function biteTable(G, spot, clock = G.clock) {
     w *= sp.weathers.includes(wx) ? 1.45 : 0.75;
     w *= lureMatches(lure, sp) ? 2.8 : 0.35;
     if (sp.spots[0] === spot) w *= 1.25;
+    w *= eventBiteMult(G, clock);
     rows.push({ sp, w });
   }
   return rows;

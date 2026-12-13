@@ -1,6 +1,8 @@
 // The whole game state in one object (G), its seeded random generator and day start.
 // Pure data + logic: no DOM here, so the autoplay steward can run seasons headlessly.
 import { makeForecast, DAY_START } from '../water/weather-time-bite-forecast.js';
+import { SEASON_DAYS } from '../season/tournament-9-days-3-waters.js';
+import { rollDayEvent } from '../season/daily-events-storm-and-market.js';
 
 export function makeRng(seed) {
   let s = (seed * 2654435761) >>> 0 || 1;
@@ -39,6 +41,7 @@ export function startDay(G) {
   G.phase = 'ready';
   G.bite = null; G.fish = null; G.tension = 0;
   G.pops = []; G.ripples = []; G.splashes = []; G.msg = null;
+  rollDayEvent(G, SEASON_DAYS[G.day]);
   G.screen = 'plan';
 }
 

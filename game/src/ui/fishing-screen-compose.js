@@ -18,9 +18,12 @@ export function drawFishingScreen(G, ctx) {
   drawShallowsLife(G, ctx, SEASON_DAYS[G.day].water);
   drawRipples(G, ctx);
   drawSplashes(G, ctx);
-  drawHookedFish(G, ctx);
+  // under water the fish sits below the line; in the air it is drawn over it, so the line runs behind the leap
+  const airborne = G.phase === 'fight' && G.fish && G.fish.leapH > 0.05;
+  if (!airborne) drawHookedFish(G, ctx);
   drawAngler(G, ctx);
   const line = drawRodAndLine(G, ctx, G.phase === 'wait' || G.phase === 'flight' ? castTarget(G) : null);
+  if (airborne) drawHookedFish(G, ctx);
   drawCueBanner(G, ctx, line);
   drawTopHud(G, ctx);
   drawBottomHud(G, ctx);

@@ -5,22 +5,31 @@ import { actions, update } from '../core/update-loop-and-actions.js';
 import { equipped, LURES } from '../tackle/rods-lines-lures.js';
 import { forecastOdds, SPOT_REACH } from '../water/weather-time-bite-forecast.js';
 import { fishValue } from '../play/catch-pop-and-record.js';
+import { eventPriceMult } from '../season/daily-events-storm-and-market.js';
 import { biteClock } from '../play/hook-on-the-beat.js';
 import { SHOP_SHELVES, nextUpgrade, buyOrEquip } from '../season/dock-shop-upgrades.js';
 
-export function createSteward(seed, skill = 0.8) {
-  return { rng: makeRng(seed * 7 + 3), skill, react: 0, wantPower: 0.5, reeling: false, waitFor: 0 };
+/** hunt: values a Legend not yet landed far above its price (shot director only).
+ *  collect: prefers species missing from the Fishdex. Both only change the bot's choices, never the game's odds. */
+export function createSteward(seed, skill = 0.8, { hunt = false, collect = false } = {}) {
+  return { rng: makeRng(seed * 7 + 3), skill, hunt, collect, react: 0, wantPower: 0.5, reeling: false, waitFor: 0 };
+}
+
+function wantBonus(G, st, sp) {
+  if (!st || G.dex[sp.id]) return 1;
+  if (st.hunt && sp.rarity === 'legend') return 40;
+  return st.collect ? 4 : 1;
 }
 
 /** Pick the spot and lure with the best expected value per cast right now. */
-export function planBest(G) {
+export function planBest(G, st = null) {
   const { rod } = equipped(G);
   let best = { ev: -1, spot: 0, lure: G.gear.lure };
   for (let spot = 0; spot < 3; spot++) {
     if (rod.cast < SPOT_REACH[spot] + 0.04) continue;
     for (const lure of LURES.filter((l) => G.owned.lures.includes(l.id))) {
       const keep = G.gear.lure; G.gear.lure = lure.id;
-      const ev = forecastOdds(G, spot).top.reduce((a, o) => a + (o.pct / 100) * fishValue(o.sp, (o.sp.kg[0] + o.sp.kg[1]) / 2.6), 0);
+      const ev = forecastOdds(G, spot).top.reduce((a, o) => a + (o.pct / 100) * fishValue(o.sp, (o.sp.kg[0] + o.sp.kg[1]) / 2.6) * eventPriceMult(G, o.sp) * wantBonus(G, st, o.sp), 0);
       G.gear.lure = keep;
       if (ev > best.ev) best = { ev, spot, lure: lure.id };
     }
@@ -45,7 +54,7 @@ export function stewardAct(G, st, dt) {
   const inp = G.input;
   if (G.screen === 'title') return actions.startSeason(G);
   if (G.screen === 'plan') {
-    const b = planBest(G);
+    const b = planBest(G, st);
     actions.chooseSpot(G, b.spot); actions.chooseLure(G, b.lure);
     return actions.goFishing(G);
   }
@@ -56,7 +65,7 @@ export function stewardAct(G, st, dt) {
   // re-plan every few casts as time and weather change
   if (G.phase === 'ready') {
     if (st.waitFor > 0) { st.waitFor -= dt; return; }
-    const b = planBest(G); G.spot = b.spot; G.gear.lure = b.lure;
+    const b = planBest(G, st); G.spot = b.spot; G.gear.lure = b.lure;
     const { rod } = equipped(G);
     st.wantPower = Math.min(1, (SPOT_REACH[G.spot] + 0.05 + st.rng() * 0.1) / rod.cast);
     st.waitFor = 0.3;
@@ -92,9 +101,9 @@ export function stewardAct(G, st, dt) {
 }
 
 /** Play a whole season headlessly; returns the final state. */
-export function simulateSeason(createGame, seed, skill = 0.8, maxSeconds = 60 * 90) {
+export function simulateSeason(createGame, seed, skill = 0.8, maxSeconds = 60 * 90, opts = {}) {
   const G = createGame(seed);
-  const st = createSteward(seed, skill);
+  const st = createSteward(seed, skill, opts);
   const dt = 1 / 30;
   for (let t = 0; t < maxSeconds && G.screen !== 'won' && G.screen !== 'lost'; t += dt) {
     stewardAct(G, st, dt);

@@ -26,11 +26,13 @@ export function drawDockScreen(G, ctx) {
     if (i % 2 === 0) { ctx.fillStyle = 'rgba(47,134,216,0.08)'; ctx.fillRect(30, y - 22, 540, 42); }
     text(ctx, e.time, 40, y + 6, { size: 16, color: '#5a6a7a', bold: false });
     drawFish(ctx, SPECIES_BY_ID[e.id], 128, y, 58);
-    text(ctx, e.name + (e.record ? ' ★' : ''), 168, y + 7, { size: 19, max: 200 });
+    text(ctx, e.name + (e.record ? ' ★' : '') + (e.rush ? ' ×2' : ''), 168, y + 7, { size: 19, max: 200, color: e.rush ? '#d0561a' : INK });
     text(ctx, `${e.kg.toFixed(2)} kg`, 460, y + 7, { size: 19, align: 'right' });
     text(ctx, `+${money(e.value)}`, 560, y + 7, { size: 21, heavy: true, align: 'right', color: '#1f9a4a' });
   });
-  if (log.catches.length > rows.length) text(ctx, `… and ${log.catches.length - rows.length} earlier catches`, 40, 676, { size: 15, color: '#5a6a7a' });
+  // the day's event gets the line under the log (it explains a doubled price or a busy afternoon)
+  if (log.event) text(ctx, log.event, 40, 676, { size: 17, heavy: true, color: '#d0561a', max: 530 });
+  else if (log.catches.length > rows.length) text(ctx, `… and ${log.catches.length - rows.length} earlier catches`, 40, 676, { size: 15, color: '#5a6a7a' });
   ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(36, 686); ctx.lineTo(564, 686); ctx.stroke();
   text(ctx, 'SOLD AT THE DOCK', 40, 712, { size: 20, heavy: true });
   text(ctx, `+${money(log.earned)}`, 560, 714, { size: 30, heavy: true, align: 'right', color: '#1f9a4a' });

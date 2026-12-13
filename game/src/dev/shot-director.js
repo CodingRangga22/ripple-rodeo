@@ -17,10 +17,12 @@ function runUntil(G, st, done, maxSeconds = 60 * 120) {
 }
 
 const POSES = {
-  // the Legend Final: the Sunreef Sailfin leaping on a tight line, goal still open, a counted bag and the day's earnings
+  // the Legend Final: the Sunreef Sailfin mid-leap, half spent (stamina 40-60%), tension high in the reel zone
+  // (so the cue says HOLD THE REEL ZONE and the top line warns before it runs hot), goal open, a counted bag
   cover: (G, st) => runUntil(G, st, (g) => g.screen === 'fish' && g.day === 8 && g.bag.length >= 4 && !targetMet(g)
       && g.phase === 'fight' && g.fish.sp.rarity === 'legend' && g.fish.style.leaping && g.fish.leapH > 0.8
-      && g.fish.dist > 0.3 && g.fish.dist < 0.75 && Math.abs(g.fish.lateral) < 0.22 && g.tension > 30),
+      && g.fish.stam >= 0.4 && g.fish.stam <= 0.6 && g.tension > 56 && g.tension < 77
+      && g.fish.dist > 0.3 && g.fish.lateral < 0.05 && g.fish.lateral > -0.26),
   plan: (G, st) => runUntil(G, st, (g) => g.screen === 'plan' && g.day >= 3),
   dock: (G, st) => runUntil(G, st, (g) => g.screen === 'dock' && g.day >= 4 && g.dayLog[g.dayLog.length - 1].count >= 6),
   dex: (G, st) => { runUntil(G, st, (g) => g.screen === 'won' || g.screen === 'lost'); actions.openDex(G); return true; },
@@ -28,7 +30,9 @@ const POSES = {
 };
 
 export function runShot(G, name) {
-  const st = createSteward(G.seed, 0.95);
+  // the season-end shots follow a steward that goes after every Legend and new species (its choices only)
+  const ender = name === 'won' || name === 'dex';
+  const st = createSteward(G.seed, 0.95, { hunt: ender, collect: ender });
   const ok = (POSES[name] || POSES.cover)(G, st);
   G.msg = null;
   if (name !== 'cover') { G.ripples = []; G.splashes = []; }
