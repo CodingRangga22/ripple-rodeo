@@ -6,7 +6,7 @@ import { clockText, timeOfDay, weatherNow, WEATHERS } from '../water/weather-tim
 import { hookWindowMs } from '../fish/bite-rhythm-per-species.js';
 import { equipped } from '../tackle/rods-lines-lures.js';
 import { forecastOdds } from '../water/weather-time-bite-forecast.js';
-import { planLine, spotName, actionPreview } from '../play/plan-line-preview.js';
+import { planLine, spotName } from '../play/plan-line-preview.js';
 import { biteClock } from '../play/hook-on-the-beat.js';
 import { panel, text, bar, money, INK } from './draw-kit-panels-text-buttons.js';
 import { BUOY_COLORS } from '../water/scene-sky-water-shore.js';
@@ -23,35 +23,35 @@ export function weatherIcon(ctx, id, x, y, s = 1) {
 
 function dayPanel(G, ctx) {
   const d = SEASON_DAYS[G.day], w = WATERS[d.water];
-  panel(ctx, 12, 10, 428, 96);
-  text(ctx, `DAY ${G.day + 1}/9 · ${w.name}`, 26, 44, { size: 27, heavy: true, max: 400 });
-  ctx.fillStyle = BUOY_COLORS[G.spot]; ctx.beginPath(); ctx.arc(34, 74, 9, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
-  text(ctx, String(G.spot + 1), 34, 75, { size: 12, align: 'center', base: 'middle' });
-  text(ctx, spotName(G), 50, 81, { size: 19, max: 150 });
-  text(ctx, `${clockText(G.clock)} ${timeOfDay(G.clock).toUpperCase()}`, 212, 81, { size: 19, color: '#d0561a' });
+  panel(ctx, 12, 8, 428, 70);
+  text(ctx, `DAY ${G.day + 1}/9 · ${w.name}`, 26, 37, { size: 24, heavy: true, max: 400 });
+  ctx.fillStyle = BUOY_COLORS[G.spot]; ctx.beginPath(); ctx.arc(34, 57, 8, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+  text(ctx, String(G.spot + 1), 34, 58, { size: 11, align: 'center', base: 'middle' });
+  text(ctx, spotName(G), 48, 64, { size: 17, max: 150 });
+  text(ctx, `${clockText(G.clock)} ${timeOfDay(G.clock).toUpperCase()}`, 206, 64, { size: 17, color: '#d0561a' });
   const f = G.forecast[G.day];
-  weatherIcon(ctx, weatherNow(G), 348, 74, 0.85);
-  text(ctx, WEATHERS[weatherNow(G)].name, 370, 81, { size: 15, max: 64 });
-  if (f.am !== f.pm && G.clock < 720) text(ctx, `12:00 → ${WEATHERS[f.pm].name}`, 426, 100, { size: 12, align: 'right', color: '#5a6a7a' });
+  weatherIcon(ctx, weatherNow(G), 344, 57, 0.75);
+  text(ctx, WEATHERS[weatherNow(G)].name, 364, 64, { size: 14, max: 70 });
+  if (f.am !== f.pm && G.clock < 720) text(ctx, `12:00 → ${WEATHERS[f.pm].name}`, 426, 30, { size: 11, align: 'right', color: '#5a6a7a' });
 }
 
 function moneyPanel(G, ctx) {
   const d = SEASON_DAYS[G.day];
-  panel(ctx, 840, 10, 428, 96);
+  panel(ctx, 840, 8, 428, 70);
   const earned = todayEarnings(G), met = targetMet(G);
-  text(ctx, 'TODAY', 856, 40, { size: 16, color: '#5a6a7a' });
-  text(ctx, `+${money(earned)}`, 856, 80, { size: 40, heavy: true, color: '#1f9a4a', stroke: '#fff', lw: 3 });
-  text(ctx, goalText(G), 1254, 38, { size: 18, align: 'right', color: met ? '#1f9a4a' : '#d0561a', heavy: true, max: 240 });
+  text(ctx, 'TODAY', 856, 30, { size: 14, color: '#5a6a7a' });
+  text(ctx, `+${money(earned)}`, 856, 68, { size: 36, heavy: true, color: '#1f9a4a', stroke: '#fff', lw: 3 });
+  text(ctx, goalText(G), 1254, 30, { size: 16, align: 'right', color: met ? '#1f9a4a' : '#d0561a', heavy: true, max: 250 });
   const frac = d.final ? (met ? 1 : 0) : earned / d.target;
-  bar(ctx, 1030, 50, 224, 20, frac, met ? '#3ac45a' : '#ffb02e');
-  text(ctx, met ? 'GOAL MET ✓' : d.final ? 'FAR SPOT · CAST LONG' : `${money(Math.max(0, d.target - earned))} TO GO`, 1142, 65, { size: 13, align: 'center', base: 'middle', color: INK });
-  text(ctx, `BANK ${money(G.money)}`, 1254, 96, { size: 16, align: 'right', color: '#5a6a7a' });
+  bar(ctx, 1030, 38, 224, 17, frac, met ? '#3ac45a' : '#ffb02e');
+  text(ctx, met ? 'GOAL MET ✓' : d.final ? 'FAR SPOT · CAST LONG' : `${money(Math.max(0, d.target - earned))} TO GO`, 1142, 47, { size: 12, align: 'center', base: 'middle', color: INK });
+  text(ctx, `BANK ${money(G.money)}`, 1254, 72, { size: 14, align: 'right', color: '#5a6a7a' });
 }
 
 /** The rhythm strip: live nibbles and the bite as they land; or the expected rhythm while you prepare. */
 function rhythmStrip(G, ctx) {
-  panel(ctx, 452, 10, 376, 96, { fill: 'rgba(255,250,235,0.95)' });
-  text(ctx, 'BITE RHYTHM', 640, 32, { size: 15, align: 'center', color: '#d0561a', heavy: true });
+  panel(ctx, 452, 8, 376, 70, { fill: 'rgba(255,250,235,0.95)' });
+  text(ctx, 'BITE RHYTHM', 640, 26, { size: 13, align: 'center', color: '#d0561a', heavy: true });
   const b = G.bite;
   let steps, label, live = false, nowStep = -1;
   if ((G.phase === 'wait') && b && b.seq) {
@@ -66,23 +66,23 @@ function rhythmStrip(G, ctx) {
   const n = Math.min(steps.length, 17), cw = Math.min(26, 340 / n), x0 = 640 - (n * cw) / 2;
   const off = Math.max(0, steps.length - n, live ? nowStep - n + 2 : 0);
   for (let i = 0; i < n; i++) {
-    const si = i + off, c = steps[si], cx = x0 + i * cw + cw / 2, cy = 62;
+    const si = i + off, c = steps[si], cx = x0 + i * cw + cw / 2, cy = 44;
     const reached = !live || si <= nowStep;
-    ctx.strokeStyle = 'rgba(22,50,74,0.25)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy - 13); ctx.lineTo(cx, cy + 13); ctx.stroke();
+    ctx.strokeStyle = 'rgba(22,50,74,0.25)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy - 10); ctx.lineTo(cx, cy + 10); ctx.stroke();
     if (c === 'n' && reached) { ctx.fillStyle = '#2f9ae0'; ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.stroke(); }
     if (c === 'B') {
       const hot = live && si <= nowStep;
       ctx.fillStyle = hot ? '#ff3b30' : reached ? '#ff6a3a' : 'rgba(255,90,60,0.25)';
-      star(ctx, cx, cy, 13, hot ? 1.2 : 1); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+      star(ctx, cx, cy, 11, hot ? 1.2 : 1); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
     }
-    if (live && si === nowStep) { ctx.strokeStyle = '#ffb02e'; ctx.lineWidth = 3; ctx.strokeRect(cx - cw / 2 + 1, cy - 16, cw - 2, 32); }
+    if (live && si === nowStep) { ctx.strokeStyle = '#ffb02e'; ctx.lineWidth = 3; ctx.strokeRect(cx - cw / 2 + 1, cy - 13, cw - 2, 26); }
   }
   if (live && b.idx === b.seq.events.length) {
     const win = hookWindowMs(b.sp, equipped(G).rod);
     const left = (b.seq.hookAt + win - biteClock(b)) / (win * 2);
-    bar(ctx, 500, 84, 280, 8, Math.max(0, left), '#ff3b30', { r: 4 });
+    bar(ctx, 500, 58, 280, 6, Math.max(0, left), '#ff3b30', { r: 3 });
   }
-  text(ctx, label, 640, 100, { size: 13, align: 'center', color: '#3a4a5a', max: 360 });
+  text(ctx, label, 640, 72, { size: 12, align: 'center', color: '#3a4a5a', max: 360 });
 }
 
 function star(ctx, x, y, r, s) {
@@ -95,8 +95,8 @@ export function drawTopHud(G, ctx) {
   dayPanel(G, ctx);
   rhythmStrip(G, ctx);
   moneyPanel(G, ctx);
-  // PLAN ribbon; during a fight the same slot carries the tension hint instead (the orders chip already shows the plan)
-  const fight = G.phase === 'fight';
-  panel(ctx, 12, 114, 1256, 32, { fill: fight ? 'rgba(22,50,74,0.9)' : 'rgba(22,50,74,0.82)', stroke: null, r: 10 });
-  text(ctx, fight ? actionPreview(G) : planLine(G), 640, 136, { size: fight ? 18 : 17, heavy: fight, color: fight ? '#ffe08a' : '#ffffff', align: 'center', max: 1230 });
+  // PLAN ribbon under the slim bar; hidden during a fight, where the tension meter and the banner say what to do
+  if (G.phase === 'fight') return;
+  panel(ctx, 12, 86, 816, 30, { fill: 'rgba(22,50,74,0.82)', stroke: null, r: 10 }); // ends left of the orders chip
+  text(ctx, planLine(G), 420, 107, { size: 16, color: '#ffffff', align: 'center', max: 796 });
 }

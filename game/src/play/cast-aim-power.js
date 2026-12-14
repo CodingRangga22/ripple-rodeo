@@ -5,8 +5,9 @@ import { spotReached, DAY_END } from '../water/weather-time-bite-forecast.js';
 import { setupWait } from './hook-on-the-beat.js';
 import { closeDay } from '../season/tournament-9-days-3-waters.js';
 import { say } from '../core/game-state-and-rng.js';
+import { waterPoint } from '../water/scene-sky-water-shore.js';
 
-export const castTarget = (G) => ({ x: 330 + G.castDist * 800, y: 625 - G.castDist * 235 });
+export const castTarget = (G) => waterPoint(G.castDist, 0); // where the cast lands on the water surface (drawing only)
 
 export function updateCast(G, dt) {
   if (G.phase === 'ready' && G.input.pressed) {

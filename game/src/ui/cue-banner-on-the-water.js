@@ -22,8 +22,9 @@ export function cueFor(G) {
   return null;
 }
 
-const SLOTS = [{ x: 545, y: 416 }, { x: 640, y: 238 }];
-const W = 420, H = 88;
+// first choice: the open sky between the angler and the water, under the line; then over the cut-away, clear of the waterline
+const SLOTS = [{ x: 572, y: 262 }, { x: 640, y: 470 }];
+const W = 360, H = 78;
 
 /** Does the straight run of the line from rod tip to its end pass through this banner box? */
 function lineCrosses(line, s) {
@@ -45,6 +46,6 @@ export function drawCueBanner(G, ctx, line) {
   ctx.lineWidth = 4; ctx.strokeStyle = cue.color; ctx.stroke();
   ctx.restore();
   ctx.font = `900 36px ${HEAVY}`;
-  text(ctx, cue.big, s.x, s.y - 12, { size: 36, heavy: true, align: 'center', base: 'middle', color: cue.color, stroke: INK, lw: 6, max: W - 28 });
-  text(ctx, cue.small, s.x, s.y + 26, { size: 28, heavy: true, align: 'center', base: 'middle', color: '#ffffff', stroke: INK, lw: 5, max: W - 28 });
+  text(ctx, cue.big, s.x, s.y - 11, { size: 32, heavy: true, align: 'center', base: 'middle', color: cue.color, stroke: INK, lw: 6, max: W - 28 });
+  text(ctx, cue.small, s.x, s.y + 23, { size: 24, heavy: true, align: 'center', base: 'middle', color: '#ffffff', stroke: INK, lw: 5, max: W - 28 });
 }

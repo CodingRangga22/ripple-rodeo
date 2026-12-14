@@ -30,18 +30,18 @@ export function drawOrdersBoard(G, ctx, x, y, w, h) {
   });
 }
 
-/** The live chip on the fishing screen: the three orders, ticking off as fish land. Sits in the sky at the top left. */
+/** The live chip on the fishing screen: one compact line under the money panel: three badges ticking off as fish
+ *  land, n/3 filled, and the next open order with its bonus. */
 export function drawOrdersChip(G, ctx) {
   if (!G.orders || !G.orders.length) return;
-  const x = 12, y = 186, w = 372, rowH = 25, done = G.orders.filter((o) => o.done).length;
-  panel(ctx, x, y, w, 34 + rowH * 3, { fill: 'rgba(255,250,236,0.94)', r: 14, lw: 3 });
-  text(ctx, `ORDERS · ${done}/3 FILLED`, x + 12, y + 23, { size: 16, heavy: true, color: '#d0561a' });
-  text(ctx, 'bonus', x + w - 12, y + 22, { size: 13, align: 'right', color: '#5a6a7a' });
-  G.orders.forEach((o, i) => {
-    const ry = y + 44 + i * rowH;
-    badge(ctx, o, x + 22, ry - 1, 10);
-    text(ctx, o.text, x + 40, ry + 5, { size: 16, heavy: true, max: 228, color: o.done ? '#1f9a4a' : INK });
-    text(ctx, `+${money(o.bonus)}`, x + w - 58, ry + 5, { size: 16, heavy: true, align: 'right', color: '#1f9a4a' });
-    text(ctx, orderStatus(o), x + w - 12, ry + 5, { size: 14, heavy: true, align: 'right', color: o.done ? '#1f9a4a' : '#5a6a7a' });
-  });
+  const w = 428, x = 1268 - w, y = 84, h = 32, done = G.orders.filter((o) => o.done).length;
+  const open = G.orders.find((o) => !o.done);
+  panel(ctx, x, y, w, h, { fill: 'rgba(255,250,236,0.95)', r: 12, lw: 3 });
+  text(ctx, 'ORDERS', x + 12, y + 22, { size: 15, heavy: true, color: '#d0561a', max: 74 });
+  G.orders.forEach((o, i) => badge(ctx, o, x + 100 + i * 21, y + h / 2, 9));
+  text(ctx, `${done}/3`, x + 160, y + 22, { size: 16, heavy: true, color: done === 3 ? '#1f9a4a' : INK });
+  if (open) {
+    text(ctx, `OPEN: ${open.text}`, x + 198, y + 22, { size: 15, heavy: true, max: 162 });
+    text(ctx, `+${money(open.bonus)}`, x + w - 12, y + 22, { size: 16, heavy: true, align: 'right', color: '#1f9a4a' });
+  } else text(ctx, 'ALL FILLED ✓', x + 190, y + 22, { size: 15, heavy: true, color: '#1f9a4a' });
 }

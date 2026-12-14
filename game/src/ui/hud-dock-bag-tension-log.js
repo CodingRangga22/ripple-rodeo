@@ -147,7 +147,7 @@ function drawTodaysBest(G, ctx) {
 /** The catch pop: the fish held up big, its weight on the scale, the price and a banner; then the TODAY'S BEST card. */
 export function drawCatchPop(G, ctx) {
   const p = G.pops[G.pops.length - 1];
-  if (!p) { drawTodaysBest(G, ctx); return; }
+  if (!p) { if (G.phase !== 'fight') drawTodaysBest(G, ctx); return; } // a fight keeps the scene clear
   const k = Math.min(1, p.t * 4), s = 0.6 + 0.4 * k + Math.sin(Math.min(1, p.t * 3) * Math.PI) * 0.08;
   ctx.save(); ctx.translate(640, 300); ctx.scale(s, s);
   panel(ctx, -330, -140, 660, 230, { fill: 'rgba(255,252,240,0.96)', stroke: RARITY_COLOR[p.entry.rarity], lw: 6, r: 22 });

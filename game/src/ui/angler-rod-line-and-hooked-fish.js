@@ -1,14 +1,16 @@
 // The angler on the pier, the rod (bending with line tension), the line (sag when slack, glowing red near SNAP)
 // and the hooked fish at the end of it: under the surface, or leaping clear with a splash.
 import { drawFish, fishMouthPoint } from '../fish/draw-fish-by-species.js';
-import { waterPoint } from '../water/scene-sky-water-shore.js';
+import { waterPoint, sceneLight, WATERLINE } from '../water/scene-sky-water-shore.js';
 import { drawBobber } from '../water/ripple-rhythm-on-water.js';
+import { drawLit } from './warm-rim-light-and-shading.js';
 
-// The angler is drawn in its own small frame (feet at 172,588) and scaled up from the feet so it reads at thumbnail size;
-// the rod starts at the scaled hands.
-const FEET = { x: 172, y: 588 }, ANGLER_SCALE = 1.4;
+// The angler is drawn in its own small frame (feet at 172,588), lifted onto the pier deck at the waterline and scaled
+// up from the feet so it reads at thumbnail size; the rod starts at the scaled hands.
+const LIFT = (WATERLINE - 22) - 588;
+const FEET = { x: 172, y: 588 + LIFT }, ANGLER_SCALE = 1.4;
 const HANDS_LOCAL = { x: 214, y: 500 };
-const HANDS = { x: FEET.x + (HANDS_LOCAL.x - FEET.x) * ANGLER_SCALE, y: FEET.y + (HANDS_LOCAL.y - FEET.y) * ANGLER_SCALE };
+const HANDS = { x: FEET.x + (HANDS_LOCAL.x - FEET.x) * ANGLER_SCALE, y: FEET.y + (HANDS_LOCAL.y - 588) * ANGLER_SCALE };
 const ROD_LEN = 248;
 
 // drawn size only (the fight never reads it): hooked fish are drawn large so the catch reads at thumbnail size
@@ -29,7 +31,7 @@ export function hookedMouth(f) {
 
 export function hookedFishPos(f) {
   const p = waterPoint(f.dist, f.lateral);
-  return { x: p.x, y: p.y - f.leapH * 140, len: Math.min(375, (54 + Math.sqrt(f.kg) * 32) * HOOKED_DRAW_SCALE) * (1 - f.dist * 0.3) };
+  return { x: p.x, y: p.y - f.leapH * 98, len: Math.min(375, (54 + Math.sqrt(f.kg) * 32) * HOOKED_DRAW_SCALE) * (1 - f.dist * 0.3) };
 }
 
 function rodAngle(G) {
@@ -52,11 +54,17 @@ function lineEnd(G, target) {
   return target;
 }
 
-export function drawAngler(G, ctx, { pose = 'fish' } = {}) {
+/** The angler, shaded and rim-lit by the sun of the hour. */
+export function drawAngler(G, ctx, opts = {}) {
+  drawLit(ctx, { x: FEET.x - 110, y: FEET.y - 280, w: 250, h: 296 }, sceneLight(G.clock), (c) => drawAnglerFigure(G, c, opts));
+}
+
+function drawAnglerFigure(G, ctx, { pose = 'fish' } = {}) {
   const x = 172, feet = 588, t = G.time;
   const tension = G.phase === 'fight' ? G.tension : 0;
   const lean = pose === 'cheer' ? 0 : tension / 100 * 0.12;
   ctx.save();
+  ctx.translate(0, LIFT);
   ctx.translate(x, feet); ctx.rotate(-lean); ctx.scale(ANGLER_SCALE, ANGLER_SCALE); ctx.translate(-x, -feet);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = '#14283a'; ctx.lineWidth = 3;
   // legs and boots
@@ -102,6 +110,10 @@ export function drawRodAndLine(G, ctx, target) {
   ctx.lineCap = 'round';
   ctx.strokeStyle = '#14283a'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(cx, cy, tx, ty); ctx.stroke();
   ctx.strokeStyle = '#ffb02e'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(cx, cy, tx, ty); ctx.stroke();
+  // warm rim light along the rod's sun side
+  const lt = sceneLight(G.clock), off = lt.x > bx ? 1.6 : -1.6;
+  ctx.strokeStyle = lt.rim; ctx.globalAlpha = 0.6 + 0.4 * lt.strength; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(bx + off, by - 1.5); ctx.quadraticCurveTo(cx + off, cy - 1.5, tx + off * 0.5, ty - 1); ctx.stroke(); ctx.globalAlpha = 1;
   ctx.fillStyle = '#c0c8d0'; ctx.strokeStyle = '#14283a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * 22, by + Math.sin(ang) * 22, 8, 0, 7); ctx.fill(); ctx.stroke();
   if (!end) return;
   // line: sags when slack, straight and hot when tight
@@ -125,8 +137,11 @@ export function drawHookedFish(G, ctx) {
   const q = hookedPose(f), p = q, flip = q.flip;
   const surfaceY = waterPoint(f.dist, f.lateral).y;
   if (q.air) {
+    drawLeapReflection(ctx, f.sp, p, q, surfaceY, G.time);
     drawLeapSplash(G, ctx, p, surfaceY, flip, f.leapH, fishMouthPoint(f.sp, p.x, p.y, p.len * 1.05, q.angle, !flip));
-    drawFish(ctx, f.sp, p.x, p.y, p.len, { flip, angle: q.angle, wiggle: G.time * 18 });
+    // the leaping fish, shaded and rim-lit by the low sun
+    drawLit(ctx, { x: p.x - p.len * 0.95, y: p.y - p.len * 0.75, w: p.len * 1.9, h: p.len * 1.4 }, sceneLight(G.clock),
+      (c) => drawFish(c, f.sp, p.x, p.y, p.len, { flip, angle: q.angle, wiggle: G.time * 18 }));
   } else {
     drawFish(ctx, f.sp, p.x, p.y, p.len, { flip, alpha: 0.82, wiggle: G.time * (f.style.run ? 20 : 8) });
     // surface over the fish's back, thrash spray
@@ -137,6 +152,18 @@ export function drawHookedFish(G, ctx) {
     for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc(p.x + Math.sin(G.time * 11 + i * 1.7) * p.len * 0.4, surfaceY - 8 - Math.abs(Math.sin(G.time * 13 + i)) * 18 * thr, 3.5, 0, 7); ctx.fill(); }
   }
   drawHookAtMouth(ctx, hookedMouth(f), flip);
+}
+
+/** The leaping fish mirrored faintly in the surface under it (squashed, broken by the waves, never below the waterline). */
+function drawLeapReflection(ctx, sp, p, q, surfaceY, t) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, surfaceY - 4, 1280, WATERLINE - surfaceY + 2); ctx.clip();
+  ctx.translate(0, surfaceY); ctx.scale(1, -0.38); ctx.translate(0, -surfaceY);
+  drawFish(ctx, sp, p.x, p.y, p.len, { flip: q.flip, angle: q.angle, alpha: 0.26, silhouette: true });
+  ctx.restore();
+  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2; // wave breaks across the reflection
+  for (let i = 0; i < 4; i++) { const y = surfaceY + 6 + i * 8, x = p.x - p.len * 0.4 + Math.sin(t * 2 + i) * 10; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + p.len * 0.5, y); ctx.stroke(); }
+  ctx.restore();
 }
 
 /** A short steel leader and a small hook at the fish's mouth, drawn over the fish so the tie-on point is plain. */
