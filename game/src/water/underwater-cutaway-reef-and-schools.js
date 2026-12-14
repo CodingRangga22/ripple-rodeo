@@ -103,10 +103,21 @@ export function drawUnderwaterCutaway(G, ctx, waterIdx, top, bottom, light) {
     ctx.fillStyle = waterIdx === 0 ? '#8a8a8a' : '#5a6a4a';
     for (let i = 0; i < 18; i++) { ctx.beginPath(); ctx.ellipse(380 + i * 47 + (i % 3) * 9, by + 22 + (i % 2) * 5, 7 + (i % 3) * 2, 4, 0, 0, 7); ctx.fill(); }
   }
-  // near fish: a single bigger fish cruising mid-depth, a second school lower down
-  if (bigger.length) cruiser(ctx, bigger[0], t, 820, top + h * 0.44, 104, false);
-  if (bigger.length > 1) cruiser(ctx, bigger[1], t, 1140, top + h * 0.7, 80, true);
-  if (common.length > 1) school(ctx, common[1], t, 470, top + h * 0.6, 38, 6, 1, true);
+  // single bigger fish at their own depths: behind the pier posts, mid-left, under the splash, centre-right, low right
+  const pick = (i) => bigger[i % bigger.length];
+  cruiser(ctx, pick(3), t, 190, top + h * 0.36, 78, false);
+  cruiser(ctx, pick(0), t, 690, top + h * 0.34, 100, false);
+  cruiser(ctx, pick(2), t, 880, top + h * 0.44, 88, true);
+  cruiser(ctx, pick(4), t, 1120, top + h * 0.3, 108, true);
+  cruiser(ctx, pick(1), t, 1140, top + h * 0.7, 84, true);
+  // the near school, big and close to the glass
+  if (common.length > 1) school(ctx, common[1], t, 560, top + h * 0.57, 52, 7, 1, true);
+  // drifting particles catching the light
+  ctx.fillStyle = 'rgba(255,245,220,0.55)';
+  for (let i = 0; i < 46; i++) {
+    const x = (i * 211 + t * (4 + (i % 5))) % 1300 - 10, y = top + 12 + ((i * 89 + Math.sin(t * 0.5 + i) * 6) % (h - 50));
+    ctx.beginPath(); ctx.arc(x, y, 1.2 + (i % 3) * 0.7, 0, 7); ctx.fill();
+  }
   // bubbles rising from the bed and the plants
   ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.8;
   for (let i = 0; i < 16; i++) {

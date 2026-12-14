@@ -23,7 +23,7 @@ export function cueFor(G) {
 }
 
 // first choice: the open sky between the angler and the water, under the line; then over the cut-away, clear of the waterline
-const SLOTS = [{ x: 572, y: 262 }, { x: 640, y: 470 }];
+const SLOTS = [{ x: 505, y: 262 }, { x: 572, y: 262 }, { x: 640, y: 470 }];
 const W = 360, H = 78;
 
 /** Does the straight run of the line from rod tip to its end pass through this banner box? */

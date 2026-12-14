@@ -31,7 +31,8 @@ export function hookedMouth(f) {
 
 export function hookedFishPos(f) {
   const p = waterPoint(f.dist, f.lateral);
-  return { x: p.x, y: p.y - f.leapH * 98, len: Math.min(375, (54 + Math.sqrt(f.kg) * 32) * HOOKED_DRAW_SCALE) * (1 - f.dist * 0.3) };
+  const len = Math.min(375, (54 + Math.sqrt(f.kg) * 32) * HOOKED_DRAW_SCALE) * (1 - f.dist * 0.3);
+  return { x: p.x, y: p.y - f.leapH * 74, len: f.leapH > 0.05 ? len * 0.9 : len }; // airborne: a touch smaller, clear of the HUD
 }
 
 function rodAngle(G) {
@@ -39,7 +40,7 @@ function rodAngle(G) {
     case 'charge': return -1.05 - G.power * 0.95;
     case 'flight': return -2.0 + Math.min(1, G.phaseT * 3.5) * 1.4;
     case 'wait': return -0.62;
-    case 'fight': return -0.95;
+    case 'fight': return -0.62; // low and forward, so the tip stays well clear of the top bar
     case 'landed': return -1.35;
     default: return -1.05;
   }
@@ -122,10 +123,10 @@ export function drawRodAndLine(G, ctx, target) {
   const color = tension > 90 ? '#ff3b30' : tension > 78 ? '#ffa020' : '#ffffff';
   ctx.save();
   if (tension > 78) { ctx.shadowColor = color; ctx.shadowBlur = 16; }
-  // 3 px line with a dark 1 px outline either side, so it reads over sky, sand and water alike
+  // a 4 px bright line inside a dark navy outline (1.75 px either side), so it reads over the peach sky, sand and water
   ctx.lineCap = 'round';
-  ctx.strokeStyle = '#14283a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my, end.x, end.y); ctx.stroke();
-  ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my, end.x, end.y); ctx.stroke();
+  ctx.strokeStyle = '#0c1e36'; ctx.lineWidth = 7.5; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my, end.x, end.y); ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx, my, end.x, end.y); ctx.stroke();
   ctx.restore();
   if (G.phase === 'wait' || G.phase === 'flight') drawBobber(ctx, end.x, end.y, G.phase === 'wait' ? G.bobDip : 0, G.time);
   return { tip: { x: tx, y: ty }, end }; // where the line runs, so overlays can keep clear of it
@@ -137,6 +138,7 @@ export function drawHookedFish(G, ctx) {
   const q = hookedPose(f), p = q, flip = q.flip;
   const surfaceY = waterPoint(f.dist, f.lateral).y;
   if (q.air) {
+    drawLeapShadowBelow(ctx, f.sp, p, q, G.time);
     drawLeapReflection(ctx, f.sp, p, q, surfaceY, G.time);
     drawLeapSplash(G, ctx, p, surfaceY, flip, f.leapH, fishMouthPoint(f.sp, p.x, p.y, p.len * 1.05, q.angle, !flip));
     // the leaping fish, shaded and rim-lit by the low sun
@@ -152,6 +154,28 @@ export function drawHookedFish(G, ctx) {
     for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc(p.x + Math.sin(G.time * 11 + i * 1.7) * p.len * 0.4, surfaceY - 8 - Math.abs(Math.sin(G.time * 13 + i)) * 18 * thr, 3.5, 0, 7); ctx.fill(); }
   }
   drawHookAtMouth(ctx, hookedMouth(f), flip);
+}
+
+/** Seen through the cut-away: the leaping fish's dark shadow falling into the water column under the splash, and a
+ *  stream of bubbles it dragged down with it. */
+function drawLeapShadowBelow(ctx, sp, p, q, t) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, WATERLINE + 4, 1280, 250); ctx.clip();
+  const g = ctx.createLinearGradient(0, WATERLINE, 0, WATERLINE + 200);
+  g.addColorStop(0, 'rgba(8,24,60,0.32)'); g.addColorStop(1, 'rgba(8,24,60,0)');
+  ctx.fillStyle = g; // a soft column of shade below the splash
+  ctx.beginPath(); ctx.moveTo(p.x - p.len * 0.42, WATERLINE); ctx.lineTo(p.x + p.len * 0.42, WATERLINE);
+  ctx.lineTo(p.x + p.len * 0.3, WATERLINE + 200); ctx.lineTo(p.x - p.len * 0.3, WATERLINE + 200); ctx.closePath(); ctx.fill();
+  ctx.translate(p.x, WATERLINE + 34); ctx.scale(1, 0.5);
+  drawFish(ctx, sp, 0, 0, p.len * 0.9, { flip: q.flip, angle: q.angle * 0.5, alpha: 0.34, silhouette: true });
+  ctx.restore();
+  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 18; i++) {
+    const k = (i * 0.137 + t * 0.4) % 1, x = p.x + Math.sin(i * 2.3) * p.len * 0.22 + Math.sin(k * 8 + i) * 5;
+    const y = WATERLINE + 10 + k * 150, r = 2 + (i % 4) * 1.3 * (1 - k * 0.5);
+    ctx.globalAlpha = 1 - k * 0.6; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+  }
+  ctx.restore();
 }
 
 /** The leaping fish mirrored faintly in the surface under it (squashed, broken by the waves, never below the waterline). */

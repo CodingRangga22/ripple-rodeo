@@ -124,7 +124,7 @@ export function drawScene(G, ctx, waterIdx, { weather = 'sunny', clock = 600, sp
       shaft: L ? 'rgba(255,214,150,0.22)' : 'rgba(255,255,255,0.2)' });
     drawWaterline(ctx, t, L);
   }
-  if (showBuoys) drawBuoys(ctx, spot, t, clearOf);
+  if (showBuoys) drawBuoys(ctx, spot, t, clearOf, !menu);
   if (!menu) drawShoreDecor(ctx, waterIdx, t); // menu screens keep only sky and water behind their panels
   if (!menu) drawPier(ctx, clock);
   // weather overlays
@@ -136,6 +136,22 @@ export function drawScene(G, ctx, waterIdx, { weather = 'sunny', clock = 600, sp
     g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(250,252,255,0.62)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g; ctx.fillRect(0, HORIZON - 120, 1280, 280);
   }
+}
+
+/** The near buoy's leader seen through the cut-away: a short line dropping from the float into the water, a sinker
+ *  and a hook hanging toward the school below. */
+function drawBuoyLeader(ctx, p, t) {
+  const sway = Math.sin(t * 0.9) * 6, ex = p.x + 26 + sway, ey = WATERLINE + 92;
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(12,30,54,0.75)'; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(p.x, p.y + 8); ctx.quadraticCurveTo(p.x + 6, WATERLINE + 30, ex, ey); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(p.x, p.y + 8); ctx.quadraticCurveTo(p.x + 6, WATERLINE + 30, ex, ey); ctx.stroke();
+  ctx.fillStyle = '#5a6a7a'; ctx.strokeStyle = '#14283a'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.ellipse(ex, ey - 16, 4, 6, 0, 0, 7); ctx.fill(); ctx.stroke(); // sinker
+  ctx.strokeStyle = '#d8e0e8'; ctx.lineWidth = 2.2; // hook
+  ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex, ey + 8); ctx.arc(ex + 4, ey + 8, 4, Math.PI, 0, true); ctx.stroke();
+  ctx.restore();
 }
 
 /** The cut-away's top edge: the surface seen side-on, a dark meniscus under a bright, gently waving highlight. */
@@ -188,10 +204,11 @@ function drawLightShafts(ctx, sx, t, L) {
 
 export const BUOY_COLORS = ['#ffcf2a', '#ff7a2f', '#ff3f6a'];
 
-function drawBuoys(ctx, spot, t, clearOf) {
+function drawBuoys(ctx, spot, t, clearOf, leader = false) {
   for (let i = 0; i < 3; i++) {
     const d = i === 0 ? 0.3 : i === 1 ? 0.58 : 0.86;
     const p = waterPoint(d, -0.42 + i * 0.02);
+    if (leader && i === 0) drawBuoyLeader(ctx, p, t);
     // a buoy sinks out of view while a leaping fish's splash lands on it, so the splash reads cleanly
     if (clearOf && Math.abs(p.x - clearOf.x) < clearOf.r && Math.abs(p.y - clearOf.y) < 70) continue;
     const bob = Math.sin(t * 2 + i) * 2, s = 1 - d * 0.35;
